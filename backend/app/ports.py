@@ -62,20 +62,10 @@ class InventoryAdjustmentRecord(BaseModel):
 
 class InventoryRepositoryProtocol(Protocol):
     def list_by_shop(self, shop_id: uuid.UUID) -> list[InventoryRecord]: ...
-    def get_by_product(self,shop_id:uuid.UUID,  product_id: uuid.UUID) -> InventoryRecord | None: ...
-    def adjust_stock(
-            self,
-            shop_id: uuid.UUID,
-            product_id: uuid.UUID,
-            user_id: uuid.UUID,
-            adjustment_type: Literal["increase", "decrease","set"],
-            quantity: int,
-            reason: str
-    ) -> InventoryAdjustmentRecord: ...
-    def list_adjustments(
+    def get_by_product(
         self, shop_id: uuid.UUID, product_id: uuid.UUID
-    ) -> list[InventoryAdjustmentRecord] | None: ...
-
+    ) -> InventoryRecord | None: ...
+    
 class InMemoryInventoryRepository:
     def __init__(self) -> None:
         self._items: dict[tuple[uuid.UUID, uuid.UUID],InventoryRecord] = {}

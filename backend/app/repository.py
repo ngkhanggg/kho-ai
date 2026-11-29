@@ -63,3 +63,45 @@ class PostgreUserRepository:
         if user:
             user.last_login_at = login_time
             self.db.commit()
+from uuid import UUID
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from app.models import InventoryItem
+from app.ports import InventoryRecord
+
+
+class PostgreInventoryRepository:
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    def list_by_shop(self, shop_id: UUID) -> list[InventoryRecord]:
+        rows = self._db.scalars(
+            select(InventoryItem).where(InventoryItem.shop_id == shop_id)
+        ).all()
+        return [
+            InventoryRecord(
+                product_id=row.product_id,
+                shop_id=row.shop_id,
+                stock_quantity=row.stock_quantity,
+                updated_at=row.updated_at,
+            )
+            for row in rows
+        ]
+
+    def get_by_product(
+        self, shop_id: UUID, product_id: UUID
+    ) -> InventoryRecord | None:
+        row = self._db.scalar(
+            select(InventoryItem).where(
+                InventoryItem.shop_id == shop_id,
+                InventoryItem.product_id == product_id,
+            )
+        )
+        if row is None:
+            return None
+        return InventoryRecord(
+            product_id=row.product_id,
+            shop_id=row.shop_id,
+            stock_quantity=row.stock_quantity,
+            updated_at=row.updated_at,
+        )

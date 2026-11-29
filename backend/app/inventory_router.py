@@ -2,20 +2,23 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-
-from app.ports import InMemoryInventoryRepository, InventoryRepositoryProtocol
+from app.db import get_db
+from app.ports import InventoryRepositoryProtocol
 from app.schema import (
     InventoryAdjustmentResponse,
     InventoryItemResponse,
     StockAdjustmentRequest,
 )
+from sqlalchemy.orm import Session
+from app.repository import PostgreInventoryRepository
 from app.sessions import AccessSession, require_active_session
 
 router = APIRouter (prefix="/api/v1/inventory", tags=["Inventory"])
-_default_inventory_repo = InMemoryInventoryRepository()
+def get_inventory_repo(
+    db: Annotated[Session, Depends(get_db)],
+) -> InventoryRepositoryProtocol:
+    return PostgreInventoryRepository(db)
 
-def get_inventory_repo() -> InventoryRepositoryProtocol:
-    return _default_inventory_repo
 @router.get("", response_model=list[InventoryItemResponse])
 def list_inventory(
     session: Annotated[AccessSession, Depends(require_active_session)],
