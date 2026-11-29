@@ -83,7 +83,7 @@ class InMemoryInventoryRepository:
 
     def seed_product(self, shop_id: uuid.UUID, product_id: uuid.UUID, stock_quantity: int=0) -> InventoryRecord:
         if stock_quantity < 0:
-            raise ValueError("Stock quantity cannot be negative")
+            raise ValueError("Please enter a valid non-negative quantity.")
         now = datetime.now(timezone.utc)
         record = InventoryRecord(
             product_id=product_id,
@@ -101,3 +101,49 @@ class InMemoryInventoryRepository:
         ]
     def get_by_product(self,shop_id:uuid.UUID, product_id:uuid.UUID) -> InventoryRecord | None:
         return self._items.get((shop_id, product_id))
+    def adjust_stock (
+            self, 
+            shop_id: uuid.UUID,
+            product_id: uuid.UUID,
+            user_id: uuid.UUID,
+            adjustment_type: Literal["increase", "decrease", "set"],
+            quantity: int,
+            reason: str
+    ) -> InventoryAdjustmentRecord:
+        item = self._items.get((shop_id,product_id))
+        if item is None:
+            raise KeyError('Product could not be found.')
+        previous_quantity = item.stock_quantity
+        if adjustment_type == "increase":
+            new_quantity = previous_quantity + quantity
+        elif adjustment_type == "decrease":
+            new_quantity = previous_quantity - quantity
+        else:
+            new_quantity = quantity
+        if new_quantity < 0:
+            raise ValueError('Stock quantity cannot be negative')
+        now = datetime.now(timezone.utc)
+        updated_item = item.model_copy(update={"stock_quantity": new_quantity, "updated_at":now})
+        self._items[(shop_id, product_id)] = updated_item
+
+        adjustment = InventoryAdjustmentRecord(
+            adjustment_id=uuid.uuid4(),
+            product_id=product_id,
+            shop_id=shop_id,
+            user_id=user_id,
+            adjustment_type=adjustment_type,
+            previous_quantity=previous_quantity,
+            quantity_change=new_quantity - previous_quantity,
+            new_quantity=new_quantity,
+            reason=reason.strip(),
+            created_at=now,
+        )
+        self._adjustments.setdefault((shop_id, product_id), []).insert(0, adjustment)
+        return adjustment
+
+    def list_adjustments(
+        self, shop_id: uuid.UUID, product_id: uuid.UUID
+    ) -> list[InventoryAdjustmentRecord] | None:
+        if (shop_id, product_id) not in self._items:
+            return None
+        return list(self._adjustments.get((shop_id, product_id), []))

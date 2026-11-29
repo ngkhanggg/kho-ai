@@ -74,7 +74,7 @@ class StockAdjustmentRequest(BaseModel):
             return cleaned
     @model_validator(mode="after")
     def validate_positve(self) -> "StockAdjustmentRequest":
-        if self.adjustment in ("increase","decrease") and self.quantity <= 0:
+        if self.adjustment_type in ("increase","decrease") and self.quantity <= 0:
             raise ValueError("Quantity must be greater than 0 for increase or decrease")
         return self
 
@@ -84,14 +84,14 @@ class InventoryItemResponse(BaseModel):
     stock_quantity: int
     updated_at: datetime
 
-class InventoryAdjustmentRequest(BaseModel):
+class InventoryAdjustmentResponse(BaseModel):
     adjustment_id:uuid.UUID
     product_id: uuid.UUID
     shop_id: uuid.UUID
-user_id: uuid.UUID
-adjustment_type: Literal["increase", "decrease", "set"]
-previous_quantity: int
-quantity_change: int
-new_quantity: int
-reason: str
-created_at: datetime
+    user_id: uuid.UUID
+    adjustment_type: Literal["increase", "decrease", "set"]
+    previous_quantity: int
+    quantity_change: int
+    new_quantity: int
+    reason: str
+    created_at: datetime

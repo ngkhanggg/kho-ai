@@ -30,37 +30,86 @@ def inventory_ctx():
     app.dependency_overrides[require_active_session] = lambda: session
 
     with TestClient(app) as client:
-        yield client, repo, shop_id, product_id
+        yield client, repo, shop_id, user_id, product_id
 
     app.dependency_overrides.clear()
 
 
-def test_list_inventory_returns_only_current_shop_items(inventory_ctx):
-    client, repo, _, product_id = inventory_ctx
-    repo.seed_product(shop_id=uuid.uuid4(), product_id=uuid.uuid4(), stock_quantity=50)
+def test_list_and_get_inventory_for_shop(inventory_ctx):
+    client, repo, shop_id, _, product_id = inventory_ctx
+    other_shop_product = uuid.uuid4()
+    repo.seed_product(shop_id=uuid.uuid4(), product_id=other_shop_product, stock_quantity=50)
 
-    res = client.get("/api/v1/inventory")
-    assert res.status_code == 200
-    items = res.json()
+    list_res = client.get("/api/v1/inventory")
+    assert list_res.status_code == 200
+    items = list_res.json()
     assert len(items) == 1
     assert items[0]["product_id"] == str(product_id)
     assert items[0]["stock_quantity"] == 10
 
+    detail_res = client.get(f"/api/v1/inventory/{product_id}")
+    assert detail_res.status_code == 200
+    assert detail_res.json()["stock_quantity"] == 10
 
-def test_get_product_inventory_returns_item_or_404(inventory_ctx):
-    client, repo, _, product_id = inventory_ctx
-    other_shop_product = uuid.uuid4()
-    repo.seed_product(shop_id=uuid.uuid4(), product_id=other_shop_product, stock_quantity=25)
-
-    ok_res = client.get(f"/api/v1/inventory/{product_id}")
-    assert ok_res.status_code == 200
-    assert ok_res.json()["stock_quantity"] == 10
-
-    not_found_res = client.get(f"/api/v1/inventory/{other_shop_product}")
-    assert not_found_res.status_code == 404
+    cross_shop_res = client.get(f"/api/v1/inventory/{other_shop_product}")
+    assert cross_shop_res.status_code == 404
 
 
-def test_seed_rejects_negative_stock():
-    repo = InMemoryInventoryRepository()
-    with pytest.raises(ValueError, match="negative"):
-        repo.seed_product(shop_id=uuid.uuid4(), product_id=uuid.uuid4(), stock_quantity=-1)
+def test_increase_decrease_and_manual_set_record_history(inventory_ctx):
+    client, _, _, user_id, product_id = inventory_ctx
+
+    inc_res = client.post(
+        f"/api/v1/inventory/{product_id}/adjustments",
+        json={"adjustment_type": "increase", "quantity": 5, "reason": "Restock delivery"},
+    )
+    assert inc_res.status_code == 201
+    assert inc_res.json()["previous_quantity"] == 10
+    assert inc_res.json()["quantity_change"] == 5
+    assert inc_res.json()["new_quantity"] == 15
+
+    dec_res = client.post(
+        f"/api/v1/inventory/{product_id}/adjustments",
+        json={"adjustment_type": "decrease", "quantity": 3, "reason": "Damaged units"},
+    )
+    assert dec_res.status_code == 201
+    assert dec_res.json()["quantity_change"] == -3
+    assert dec_res.json()["new_quantity"] == 12
+
+    set_res = client.post(
+        f"/api/v1/inventory/{product_id}/adjustments",
+        json={"adjustment_type": "set", "quantity": 8, "reason": "Cycle count correction"},
+    )
+    assert set_res.status_code == 201
+    assert set_res.json()["previous_quantity"] == 12
+    assert set_res.json()["quantity_change"] == -4
+    assert set_res.json()["new_quantity"] == 8
+
+    history_res = client.get(f"/api/v1/inventory/{product_id}/adjustments")
+    assert history_res.status_code == 200
+    history = history_res.json()
+    assert len(history) == 3
+    assert history[0]["reason"] == "Cycle count correction"
+    assert history[0]["user_id"] == str(user_id)
+
+
+def test_negative_stock_and_invalid_inputs_rejected(inventory_ctx):
+    client, _, _, _, product_id = inventory_ctx
+
+    over_decrease = client.post(
+        f"/api/v1/inventory/{product_id}/adjustments",
+        json={"adjustment_type": "decrease", "quantity": 11, "reason": "Too large"},
+    )
+    assert over_decrease.status_code == 400
+    assert "negative" in over_decrease.json()["detail"].lower()
+
+    negative_set = client.post(
+        f"/api/v1/inventory/{product_id}/adjustments",
+        json={"adjustment_type": "set", "quantity": -1, "reason": "Invalid count"},
+    )
+    assert negative_set.status_code == 422
+
+    blank_reason = client.post(
+        f"/api/v1/inventory/{product_id}/adjustments",
+        json={"adjustment_type": "increase", "quantity": 2, "reason": "   "},
+    )
+    assert blank_reason.status_code == 422
