@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Protocol
 from pydantic import BaseModel
+from typing import Literal
 class UserRecord(BaseModel):
     user_id: uuid.UUID
     shop_id: uuid.UUID
@@ -47,15 +48,40 @@ class InventoryRecord(BaseModel):
         stock_quantity: int
         updated_at: datetime
 
+class InventoryAdjustmentRecord(BaseModel):
+    adjustment_id:uuid.UUID
+    product_id: uuid.UUID
+    shop_id: uuid.UUID
+    user_id: uuid.UUID
+    adjustment_type: Literal["increase", "decrease", "set"]
+    previous_quantity: int
+    quantity_change: int
+    new_quantity: int
+    reason: str
+    created_at: datetime
+
 class InventoryRepositoryProtocol(Protocol):
     def list_by_shop(self, shop_id: uuid.UUID) -> list[InventoryRecord]: ...
     def get_by_product(
         self, shop_id: uuid.UUID, product_id: uuid.UUID
     ) -> InventoryRecord | None: ...
+    def adjust_stock(
+        self,
+        shop_id: uuid.UUID,
+        product_id: uuid.UUID,
+        user_id: uuid.UUID,
+        adjustment_type: Literal["increase", "decrease", "set"],
+        quantity: int,
+        reason: str,
+    ) -> InventoryAdjustmentRecord: ...
+    def list_adjustments(
+        self, shop_id: uuid.UUID, product_id: uuid.UUID
+    ) -> list[InventoryAdjustmentRecord] | None: ...
 
 class InMemoryInventoryRepository:
     def __init__(self) -> None:
         self._items: dict[tuple[uuid.UUID, uuid.UUID],InventoryRecord] = {}
+        self._adjustments: dict[tuple[uuid.UUID, uuid.UUID], list[InventoryAdjustmentRecord]] = {}
 
     def seed_product(self, shop_id: uuid.UUID, product_id: uuid.UUID, stock_quantity: int=0) -> InventoryRecord:
         if stock_quantity < 0:
@@ -68,6 +94,7 @@ class InMemoryInventoryRepository:
             updated_at=now
         )
         self._items[(shop_id, product_id)] = record
+        self._adjustments.setdefault((shop_id,product_id), [])
         return record
     def list_by_shop(self,shop_id: uuid.UUID) -> list[InventoryRecord]:
         return[
@@ -76,3 +103,49 @@ class InMemoryInventoryRepository:
         ]
     def get_by_product(self,shop_id:uuid.UUID, product_id:uuid.UUID) -> InventoryRecord | None:
         return self._items.get((shop_id, product_id))
+    def adjust_stock (
+            self,
+            shop_id: uuid.UUID,
+            product_id: uuid.UUID,
+            user_id: uuid.UUID,
+            adjustment_type: Literal["increase", "decrease", "set"],
+            quantity: int,
+            reason: str
+    ) -> InventoryAdjustmentRecord:
+        item = self._items.get((shop_id,product_id))
+        if item is None:
+            raise KeyError('Product could not be found.')
+        previous_quantity = item.stock_quantity
+        if adjustment_type == "increase":
+            new_quantity = previous_quantity + quantity
+        elif adjustment_type == "decrease":
+            new_quantity = previous_quantity - quantity
+        else:
+            new_quantity = quantity
+        if new_quantity < 0:
+            raise ValueError('Stock quantity cannot be negative')
+        now = datetime.now(timezone.utc)
+        updated_item = item.model_copy(update={"stock_quantity": new_quantity, "updated_at":now})
+        self._items[(shop_id, product_id)] = updated_item
+
+        adjustment = InventoryAdjustmentRecord(
+            adjustment_id=uuid.uuid4(),
+            product_id=product_id,
+            shop_id=shop_id,
+            user_id=user_id,
+            adjustment_type=adjustment_type,
+            previous_quantity=previous_quantity,
+            quantity_change=new_quantity - previous_quantity,
+            new_quantity=new_quantity,
+            reason=reason.strip(),
+            created_at=now,
+        )
+        self._adjustments.setdefault((shop_id, product_id), []).insert(0, adjustment)
+        return adjustment
+
+    def list_adjustments(
+        self, shop_id: uuid.UUID, product_id: uuid.UUID
+    ) -> list[InventoryAdjustmentRecord] | None:
+        if (shop_id, product_id) not in self._items:
+            return None
+        return list(self._adjustments.get((shop_id, product_id), []))

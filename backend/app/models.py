@@ -64,3 +64,47 @@ class InventoryItem(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+class InventoryAdjustment(Base):
+    __tablename__ = "inventory_adjustments"
+    __table_args__ = (
+        CheckConstraint(
+            "adjustment_type IN ('increase', 'decrease', 'set')",
+            name="ck_inventory_adjustments_type",
+        ),
+        CheckConstraint(
+            "previous_quantity >= 0 AND new_quantity >= 0",
+            name="ck_inventory_adjustments_non_negative_quantities",
+        ),
+        Index(
+            "ix_inventory_adjustments_shop_product_created",
+            "shop_id",
+            "product_id",
+            "created_at",
+        ),
+    )
+
+    adjustment_id: Mapped[UUID] = mapped_column(
+        primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
+    )
+    product_id: Mapped[UUID] = mapped_column(
+        ForeignKey("inventory_items.product_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    shop_id: Mapped[UUID] = mapped_column(
+        ForeignKey("shops.shop_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.user_id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    adjustment_type: Mapped[str] = mapped_column(Text, nullable=False)
+    previous_quantity: Mapped[int] = mapped_column(Integer, nullable=False)
+    quantity_change: Mapped[int] = mapped_column(Integer, nullable=False)
+    new_quantity: Mapped[int] = mapped_column(Integer, nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
