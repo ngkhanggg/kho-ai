@@ -2,14 +2,16 @@ import { Funnel, Search } from "lucide-react";
 import { fakeData } from "./fakeData";
 import TablePagination, {
   usePagination,
-} from "../../components/TablePagination";
+} from "../../components/layout/product-management/TablePagination";
+import ActiveChip from "../../components/layout/product-management/chips/ActiveChip";
+import InActiveChip from "../../components/layout/product-management/chips/InActiveChip";
 
 export default function ProductListingPage({ title }: { title: string }) {
   const { items, start, page, totalPages, goTo } = usePagination(fakeData, 10);
 
   return (
     <>
-      <div className="px-4 py-8">
+      <div className="px-4 py-4">
         {/* Header */}
         <div className="flex justify-between pb-8">
           <h1 className="text-3xl font-bold text-on-surface">{title}</h1>
@@ -78,7 +80,13 @@ export default function ProductListingPage({ title }: { title: string }) {
                 <td className="p-2">{product.sku}</td>
                 <td className="p-2">{product.cat}</td>
                 <td className="p-2">{product.price}</td>
-                <td className="p-2">{product.status}</td>
+                <td className="p-2">
+                  {product.status.trim().toLowerCase() === "active" ? (
+                    <ActiveChip />
+                  ) : (
+                    <InActiveChip />
+                  )}
+                </td>
                 <td className="p-2">...</td>
               </tr>
             ))}
