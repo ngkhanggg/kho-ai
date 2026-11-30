@@ -65,6 +65,18 @@ class InventoryRepositoryProtocol(Protocol):
     def get_by_product(
         self, shop_id: uuid.UUID, product_id: uuid.UUID
     ) -> InventoryRecord | None: ...
+    def adjust_stock(
+        self,
+        shop_id: uuid.UUID,
+        product_id: uuid.UUID,
+        user_id: uuid.UUID,
+        adjustment_type: Literal["increase", "decrease", "set"],
+        quantity: int,
+        reason: str,
+    ) -> InventoryAdjustmentRecord: ...
+    def list_adjustments(
+        self, shop_id: uuid.UUID, product_id: uuid.UUID
+    ) -> list[InventoryAdjustmentRecord] | None: ...
 
 class InMemoryInventoryRepository:
     def __init__(self) -> None:

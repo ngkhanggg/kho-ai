@@ -4,14 +4,16 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
+from sqlalchemy import create_engine,event
+from sqlalchemy.pool import StaticPool
 
 from app.inventory_router import get_inventory_repo
 from app.main import app
 from app.ports import InMemoryInventoryRepository
 from app.sessions import AccessSession, require_active_session
 from app.db import Base, make_engine
-from app.models import InventoryItem, Shop
-
+from app.models import InventoryItem, Shop, User
+from app.db import Base,get_db
 
 @pytest.fixture
 def inventory_ctx():
@@ -165,3 +167,137 @@ def test_negative_stock_and_invalid_inputs_rejected(inventory_ctx):
         json={"adjustment_type": "increase", "quantity": 2, "reason": "   "},
     )
     assert blank_reason.status_code == 422
+def test_default_repository_adjust_stock_and_list_history():
+    engine = create_engine(
+        "sqlite:///:memory:", connect_args={"check_same_thread": False},poolclass=StaticPool
+    )
+
+    @event.listens_for(engine, "connect")
+    def set_sqlite_pragma(dbapi_connection, *_args):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+        dbapi_connection.create_function("gen_random_uuid", 0, lambda: str(uuid.uuid4()))
+
+    Base.metadata.create_all(engine)
+
+    shop_id = uuid.uuid4()
+    user_id = uuid.uuid4()
+    product_id = uuid.uuid4()
+    now = datetime.now(timezone.utc)
+
+    with Session(engine) as seed_session:
+        seed_session.add(Shop(shop_id=shop_id, name="KhoAI Shop"))
+        seed_session.add(
+            User(
+                user_id=user_id,
+                shop_id=shop_id,
+                full_name="Owner",
+                email="owner@khoai.vn",
+                password_hash="hashed",
+            )
+        )
+        seed_session.commit()
+        seed_session.add(
+            InventoryItem(
+                product_id=product_id,
+                shop_id=shop_id,
+                stock_quantity=10,
+                updated_at=now,
+            )
+        )
+        seed_session.commit()
+    def override_get_db():
+        with Session(engine) as session:
+            yield session
+
+    session = AccessSession(
+        sub=user_id,
+        shop_id=shop_id,
+        email="owner@khoai.vn",
+        jti=uuid.uuid4(),
+        exp=datetime.now(timezone.utc) + timedelta(hours=1),
+    )
+
+    # Exercises default get_inventory_repo -> PostgreInventoryRepository
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[require_active_session] = lambda: session
+
+    try:
+        with TestClient(app) as client:
+            post_res = client.post(
+                f"/api/v1/inventory/{product_id}/adjustments",
+                json={
+                    "adjustment_type": "increase",
+                    "quantity": 5,
+                    "reason": "Restocked from supplier",
+                },
+            )
+            assert post_res.status_code == 201
+            created = post_res.json()
+            assert created["previous_quantity"] == 10
+            assert created["quantity_change"] == 5
+            assert created["new_quantity"] == 15
+
+            # Verify stock_quantity persisted in inventory_items
+            item_res = client.get(f"/api/v1/inventory/{product_id}")
+            assert item_res.status_code == 200
+            assert item_res.json()["stock_quantity"] == 15
+
+            # Verify history persisted in inventory_adjustments
+            history_res = client.get(f"/api/v1/inventory/{product_id}/adjustments")
+            assert history_res.status_code == 200
+            history = history_res.json()
+            assert len(history) == 1
+            assert history[0]["reason"] == "Restocked from supplier"
+            assert history[0]["new_quantity"] == 15
+
+            # Verify negative stock is rejected and rolls back cleanly
+            bad_res = client.post(
+                f"/api/v1/inventory/{product_id}/adjustments",
+                json={
+                    "adjustment_type": "decrease",
+                    "quantity": 99,
+                    "reason": "Too much removed",
+                },
+            )
+            assert bad_res.status_code == 400
+            assert client.get(f"/api/v1/inventory/{product_id}").json()["stock_quantity"] == 15
+            # Verify valid decrease and set operations
+            dec_res = client.post(
+                f"/api/v1/inventory/{product_id}/adjustments",
+                json={
+                    "adjustment_type": "decrease",
+                    "quantity": 3,
+                    "reason": "Damaged unit",
+                },
+            )
+            assert dec_res.status_code == 201
+            assert dec_res.json()["new_quantity"] == 12
+            assert dec_res.json()["quantity_change"] == -3
+
+            set_res = client.post(
+                f"/api/v1/inventory/{product_id}/adjustments",
+                json={
+                    "adjustment_type": "set",
+                    "quantity": 20,
+                    "reason": "Physical stock count",
+                },
+            )
+            assert set_res.status_code == 201
+            assert set_res.json()["new_quantity"] == 20
+            assert set_res.json()["quantity_change"] == 8
+
+            # Verify missing product returns 404 on both routes
+            missing_id = uuid.uuid4()
+            assert (
+                client.post(
+                    f"/api/v1/inventory/{missing_id}/adjustments",
+                    json={"adjustment_type": "increase", "quantity": 1, "reason": "Test"},
+                ).status_code
+                == 404
+            )
+            assert client.get(f"/api/v1/inventory/{missing_id}/adjustments").status_code == 404
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
