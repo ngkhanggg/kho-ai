@@ -1,7 +1,6 @@
 import uuid
 from datetime import datetime
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
-
 class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=4, max_length=100)
     email: EmailStr = Field(..., min_length=4, max_length=20)
@@ -60,3 +59,8 @@ class SessionResponse(BaseModel):
     email: str
     expires_at: datetime
 
+class InventoryItemResponse(BaseModel):
+    product_id: uuid.UUID
+    shop_id: uuid.UUID
+    stock_quantity: int
+    updated_at: datetime

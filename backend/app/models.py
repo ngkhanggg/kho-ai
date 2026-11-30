@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID,uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Index, Text, UniqueConstraint, func, text
+from sqlalchemy import DateTime, ForeignKey, Index, Text, UniqueConstraint, func, text,CheckConstraint, DateTime, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -45,3 +45,22 @@ class RevokedAccessToken(Base):
 
     jti: Mapped[UUID] = mapped_column(primary_key=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+class InventoryItem(Base):
+    __tablename__ = "inventory_items"
+    __table_args__ = (
+        CheckConstraint("stock_quantity >= 0", name="ck_inventory_items_non_negative_stock"),
+    )
+
+    product_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    shop_id: Mapped[UUID] = mapped_column(
+        ForeignKey("shops.shop_id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    stock_quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
