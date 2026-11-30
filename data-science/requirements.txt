@@ -3,6 +3,7 @@ ipykernel
 matplotlib
 numpy
 pandas
+pyarrow
 seaborn
 
 lightgbm
