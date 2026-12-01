@@ -1,0 +1,11 @@
+ipykernel
+
+matplotlib
+numpy
+pandas
+pyarrow
+seaborn
+
+lightgbm
+statsmodels
+scikit-learn
