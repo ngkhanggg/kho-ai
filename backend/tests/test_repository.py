@@ -115,17 +115,3 @@ def test_update_last_login_updates_timestamp(repo: PostgreUserRepository):
     assert updated is not None
     assert updated.last_login_at is not None
     assert updated.last_login_at.replace(tzinfo=UTC) == login_time
-@pytest.fixture
-def db_session():
-    engine = create_engine("sqlite:///:memory:")
-
-    @event.listens_for(engine, "connect")
-    def set_sqlite_pragma(dbapi_connection, _connection_record):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
-        dbapi_connection.create_function("gen_random_uuid", 0, lambda: str(uuid4()))
-
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        yield session
