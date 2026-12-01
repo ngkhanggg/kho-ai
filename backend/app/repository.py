@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID
 from typing import Literal
 from datetime import datetime, timezone
@@ -7,7 +8,7 @@ from sqlalchemy import func, select, desc
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Shop, User, InventoryAdjustment, InventoryItem
+from app.models import Shop, User, InventoryAdjustment, InventoryItem, Product
 from app.ports import UserRecord
 from app.ports import InventoryAdjustmentRecord
 class PostgreUserRepository:
@@ -31,7 +32,7 @@ class PostgreUserRepository:
         query = select(User).where(func.lower(User.email) == normalized)
         user = self.db.scalar(query)
         return self._to_record(user) if user else None
-    
+
     def get_by_id(self, user_id: UUID) -> UserRecord | None:
         user = self.db.get(User,user_id)
         return self._to_record(user) if user else None
@@ -55,7 +56,7 @@ class PostgreUserRepository:
             self.db.commit()
         except IntegrityError as exc:
             self.db.rollback()
-            raise ValueError("Duplicate email") from exc    
+            raise ValueError("Duplicate email") from exc
 
         self.db.refresh(user)
         return self._to_record(user)
@@ -210,3 +211,112 @@ class PostgreInventoryRepository:
             )
             for row in rows
         ]
+
+class DuplicateProductSKUError(ValueError):
+    pass
+
+class PostgreProductRepository:
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    def list_products(self, shop_id: UUID) -> list[Product]:
+        statement = (
+            select(Product)
+            .where(
+                Product.shop_id == shop_id,
+                Product.status == "ACTIVE",
+            )
+            .order_by(Product.product_name, Product.product_id)
+        )
+        return list(self._db.scalars(statement))
+
+    def get_product(self, shop_id: UUID, product_id: UUID) -> Product | None:
+        statement = (
+            select(Product)
+            .where(
+                Product.shop_id == shop_id,
+                Product.product_id == product_id)
+        )
+        return self._db.scalar(statement)
+
+    def create_product(
+        self,
+        shop_id: UUID,
+        product_name: str,
+        sku: str,
+        product_category: str,
+        description: str | None,
+        unit_price: Decimal
+    ) -> Product:
+        new_product = Product(
+            shop_id=shop_id,
+            product_name=product_name.strip(),
+            sku=sku.strip(),
+            product_category=product_category.strip(),
+            description=description.strip() if description else None,
+            unit_price=unit_price
+        )
+        self._db.add(new_product)
+        self._commit_product()
+        self._db.refresh(new_product)
+        return new_product
+
+    def update_product(
+        self,
+        shop_id: UUID,
+        product_id: UUID,
+        product_name: str | None = None,
+        sku: str | None = None,
+        product_category: str | None = None,
+        description: str | None = None,
+        unit_price: Decimal | None = None,
+        *,
+        update_description: bool = False,
+    ) -> Product | None:
+        product = self.get_product(shop_id, product_id)
+        if product is None:
+            return None
+
+        if product_name is not None:
+            product.product_name = product_name.strip()
+        if sku is not None:
+            product.sku = sku.strip()
+        if product_category is not None:
+            product.product_category = product_category.strip()
+        if update_description or description is not None:
+            product.description = description.strip() if description else None
+        if unit_price is not None:
+            product.unit_price = unit_price
+
+        self._commit_product()
+        self._db.refresh(product)
+        return product
+
+    def deactivate_product(self, shop_id: UUID, product_id: UUID) -> bool:
+            product = self.get_product(shop_id, product_id)
+            if product is None:
+                return False
+
+            product.status = "INACTIVE"
+            self._db.commit()
+            return True
+
+    def _commit_product(self) -> None:
+        try:
+            self._db.commit()
+        except IntegrityError as exc:
+            self._db.rollback()
+
+            postgres_constraint = getattr(
+                getattr(exc.orig, "diag", None), "constraint_name", None
+            )
+            sqlite_duplicate_sku = (
+                str(exc.orig)
+                == "UNIQUE constraint failed: products.shop_id, products.sku"
+            )
+
+            if postgres_constraint == "uq_products_shop_id_sku" or sqlite_duplicate_sku:
+                raise DuplicateProductSKUError(
+                    "A product with this SKU already exists."
+                ) from exc
+            raise
