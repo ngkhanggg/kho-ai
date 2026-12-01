@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 from typing import Literal
 from datetime import datetime, timezone
 
-from sqlalchemy import func, select, desc
+from sqlalchemy import func, select, desc , asc, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -174,9 +174,87 @@ class PostgreInventoryRepository:
             reason=adjustment.reason,
             created_at=adjustment.created_at,
         )
+    def _query_adjustments(
+        self,
+        shop_id: UUID,
+        *,
+        product_id: UUID | None = None,
+        adjustment_type: Literal["increase", "decrease", "set"] | None = None,
+        search: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        sort_order: Literal["asc", "desc"] = "desc",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[InventoryAdjustmentRecord]:
+        stmt = (
+            select(
+                InventoryAdjustment,
+                Product.product_name,
+                Product.sku,
+                User.full_name,
+            )
+            .outerjoin(Product, Product.product_id == InventoryAdjustment.product_id)
+            .outerjoin(User, User.user_id == InventoryAdjustment.user_id)
+            .where(InventoryAdjustment.shop_id == shop_id)
+        )
 
+        if product_id is not None:
+            stmt = stmt.where(InventoryAdjustment.product_id == product_id)
+        if adjustment_type is not None:
+            stmt = stmt.where(InventoryAdjustment.adjustment_type == adjustment_type)
+        if start_date is not None:
+            stmt = stmt.where(InventoryAdjustment.created_at >= start_date)
+        if end_date is not None:
+            stmt = stmt.where(InventoryAdjustment.created_at <= end_date)
+        if search and search.strip():
+            pattern = f"%{search.strip().lower()}%"
+            stmt = stmt.where(
+                or_(
+                    func.lower(InventoryAdjustment.reason).like(pattern),
+                    func.lower(func.coalesce(Product.product_name, "")).like(pattern),
+                    func.lower(func.coalesce(Product.sku, "")).like(pattern),
+                )
+            )
+
+        order_col = (
+            asc(InventoryAdjustment.created_at)
+            if sort_order == "asc"
+            else desc(InventoryAdjustment.created_at)
+        )
+        stmt = stmt.order_by(order_col).limit(limit).offset(offset)
+
+        rows = self._db.execute(stmt).all()
+        return [
+            InventoryAdjustmentRecord(
+                adjustment_id=adj.adjustment_id,
+                product_id=adj.product_id,
+                shop_id=adj.shop_id,
+                user_id=adj.user_id,
+                user_name=user_name,
+                product_name=product_name,
+                sku=sku,
+                adjustment_type=adj.adjustment_type,  # type: ignore[arg-type]
+                previous_quantity=adj.previous_quantity,
+                quantity_change=adj.quantity_change,
+                new_quantity=adj.new_quantity,
+                reason=adj.reason,
+                created_at=adj.created_at,
+            )
+            for adj, product_name, sku, user_name in rows
+        ]
     def list_adjustments(
-        self, shop_id: UUID, product_id: UUID
+        self,
+        shop_id: UUID,
+        product_id: UUID,
+        *,
+        adjustment_type: Literal["increase", "decrease", "set"] | None = None,
+        search: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        sort_order: Literal["asc", "desc"] = "desc",
+        limit: int = 50,
+        offset: int = 0,
     ) -> list[InventoryAdjustmentRecord] | None:
         item = self._db.scalar(
             select(InventoryItem).where(
@@ -186,32 +264,42 @@ class PostgreInventoryRepository:
         )
         if item is None:
             return None
-
-        rows = self._db.scalars(
-            select(InventoryAdjustment)
-            .where(
-                InventoryAdjustment.shop_id == shop_id,
-                InventoryAdjustment.product_id == product_id,
-            )
-            .order_by(desc(InventoryAdjustment.created_at))
-        ).all()
-
-        return [
-            InventoryAdjustmentRecord(
-                adjustment_id=row.adjustment_id,
-                product_id=row.product_id,
-                shop_id=row.shop_id,
-                user_id=row.user_id,
-                adjustment_type=row.adjustment_type,  # type: ignore[arg-type]
-                previous_quantity=row.previous_quantity,
-                quantity_change=row.quantity_change,
-                new_quantity=row.new_quantity,
-                reason=row.reason,
-                created_at=row.created_at,
-            )
-            for row in rows
-        ]
-
+        
+        return self._query_adjustments(
+            shop_id,
+            product_id=product_id,
+            adjustment_type=adjustment_type,
+            search=search,
+            start_date=start_date,
+            end_date=end_date,
+            sort_order=sort_order,
+            limit=limit,
+            offset=offset,
+        )
+    def list_shop_adjustments(
+        self,
+        shop_id: UUID,
+        *,
+        product_id: UUID | None = None,
+        adjustment_type: Literal["increase", "decrease", "set"] | None = None,
+        search: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        sort_order: Literal["asc", "desc"] = "desc",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[InventoryAdjustmentRecord]:
+        return self._query_adjustments(
+            shop_id,
+            product_id=product_id,
+            adjustment_type=adjustment_type,
+            search=search,
+            start_date=start_date,
+            end_date=end_date,
+            sort_order=sort_order,
+            limit=limit,
+            offset=offset,
+        )
 class DuplicateProductSKUError(ValueError):
     pass
 
