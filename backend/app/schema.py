@@ -105,14 +105,10 @@ class InventoryAdjustmentResponse(BaseModel):
     adjustment_id:uuid.UUID
     product_id: uuid.UUID
     shop_id: uuid.UUID
-<<<<<<< HEAD
     user_id: uuid.UUID | None
-=======
-    user_id: uuid.UUID
     user_name: str | None = None
     product_name: str | None = None
     sku: str | None = None
->>>>>>> d544c21 (feat(inventory): add filtered and paginated inventory history retrieval API (KHOAI-48))
     adjustment_type: Literal["increase", "decrease", "set"]
     previous_quantity: int
     quantity_change: int

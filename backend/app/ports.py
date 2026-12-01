@@ -52,7 +52,7 @@ class InventoryAdjustmentRecord(BaseModel):
     adjustment_id:uuid.UUID
     product_id: uuid.UUID
     shop_id: uuid.UUID
-    user_id: uuid.UUID
+    user_id: uuid.UUID | None
     user_name: str | None = None
     product_name: str | None = None
     sku: str | None = None

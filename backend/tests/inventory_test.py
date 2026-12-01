@@ -12,11 +12,7 @@ from app.main import app
 from app.ports import InMemoryInventoryRepository
 from app.sessions import AccessSession, require_active_session
 from app.db import Base, make_engine
-<<<<<<< HEAD
-from app.models import InventoryItem, Shop, User, InventoryAdjustment
-=======
 from app.models import InventoryItem, Shop, User , Product, InventoryAdjustment
->>>>>>> d544c21 (feat(inventory): add filtered and paginated inventory history retrieval API (KHOAI-48))
 from app.db import Base,get_db
 
 @pytest.fixture
@@ -329,8 +325,6 @@ def test_default_repository_adjust_stock_and_list_history():
     finally:
         app.dependency_overrides.clear()
         engine.dispose()
-<<<<<<< HEAD
-=======
 def test_khoai_48_shop_and_product_history_filters_and_sorting():
     engine = create_engine(
         "sqlite:///:memory:",
@@ -572,4 +566,3 @@ def test_khoai_48_shop_and_product_history_filters_and_sorting():
     finally:
         app.dependency_overrides.clear()
         engine.dispose()
->>>>>>> d544c21 (feat(inventory): add filtered and paginated inventory history retrieval API (KHOAI-48))
