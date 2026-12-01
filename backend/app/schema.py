@@ -88,6 +88,9 @@ class InventoryAdjustmentResponse(BaseModel):
     product_id: uuid.UUID
     shop_id: uuid.UUID
     user_id: uuid.UUID
+    user_name: str | None = None
+    product_name: str | None = None
+    sku: str | None = None
     adjustment_type: Literal["increase", "decrease", "set"]
     previous_quantity: int
     quantity_change: int

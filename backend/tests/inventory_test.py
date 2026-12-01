@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 import uuid
-
+from decimal import Decimal
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -12,7 +12,7 @@ from app.main import app
 from app.ports import InMemoryInventoryRepository
 from app.sessions import AccessSession, require_active_session
 from app.db import Base, make_engine
-from app.models import InventoryItem, Shop, User
+from app.models import InventoryItem, Shop, User , Product, InventoryAdjustment
 from app.db import Base,get_db
 
 @pytest.fixture
@@ -298,6 +298,247 @@ def test_default_repository_adjust_stock_and_list_history():
                 == 404
             )
             assert client.get(f"/api/v1/inventory/{missing_id}/adjustments").status_code == 404
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
+def test_khoai_48_shop_and_product_history_filters_and_sorting():
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+
+    @event.listens_for(engine, "connect")
+    def set_sqlite_pragma(dbapi_connection, *_args):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+        dbapi_connection.create_function("gen_random_uuid", 0, lambda: str(uuid.uuid4()))
+
+    Base.metadata.create_all(engine)
+
+    shop_id = uuid.uuid4()
+    other_shop_id = uuid.uuid4()
+    user_id = uuid.uuid4()
+    other_user_id = uuid.uuid4()
+    coffee_id = uuid.uuid4()
+    tea_id = uuid.uuid4()
+    other_prod_id = uuid.uuid4()
+
+    t1 = datetime(2026, 11, 25, 10, 0, tzinfo=timezone.utc)
+    t2 = datetime(2026, 11, 27, 10, 0, tzinfo=timezone.utc)
+    t3 = datetime(2026, 11, 29, 10, 0, tzinfo=timezone.utc)
+
+    with Session(engine) as seed:
+        seed.add_all(
+            [
+                Shop(shop_id=shop_id, name="Main Shop"),
+                Shop(shop_id=other_shop_id, name="Other Shop"),
+            ]
+        )
+        seed.commit()
+
+        seed.add_all(
+            [
+                User(
+                    user_id=user_id,
+                    shop_id=shop_id,
+                    full_name="Lý Du Tuấn",
+                    email="tuan@khoai.vn",
+                    password_hash="hashed",
+                ),
+                User(
+                    user_id=other_user_id,
+                    shop_id=other_shop_id,
+                    full_name="Other Owner",
+                    email="other@khoai.vn",
+                    password_hash="hashed",
+                ),
+            ]
+        )
+        seed.add_all(
+            [
+                Product(
+                    product_id=coffee_id,
+                    shop_id=shop_id,
+                    product_name="Robusta Beans",
+                    sku="COF-001",
+                    product_category="Beverages",
+                    unit_price=Decimal("120000.00"),
+                ),
+                Product(
+                    product_id=tea_id,
+                    shop_id=shop_id,
+                    product_name="Matcha Powder",
+                    sku="TEA-002",
+                    product_category="Beverages",
+                    unit_price=Decimal("180000.00"),
+                ),
+                Product(
+                    product_id=other_prod_id,
+                    shop_id=other_shop_id,
+                    product_name="Secret Item",
+                    sku="SEC-999",
+                    product_category="Other",
+                    unit_price=Decimal("50000.00"),
+                ),
+            ]
+        )
+        seed.add_all(
+            [
+                InventoryItem(
+                    product_id=coffee_id,
+                    shop_id=shop_id,
+                    stock_quantity=15,
+                    updated_at=t3,
+                ),
+                InventoryItem(
+                    product_id=tea_id,
+                    shop_id=shop_id,
+                    stock_quantity=8,
+                    updated_at=t2,
+                ),
+                InventoryItem(
+                    product_id=other_prod_id,
+                    shop_id=other_shop_id,
+                    stock_quantity=5,
+                    updated_at=t1,
+                ),
+            ]
+        )
+        seed.commit()
+
+        seed.add_all(
+            [
+                InventoryAdjustment(
+                    product_id=coffee_id,
+                    shop_id=shop_id,
+                    user_id=user_id,
+                    adjustment_type="increase",
+                    previous_quantity=10,
+                    quantity_change=10,
+                    new_quantity=20,
+                    reason="Morning supplier delivery",
+                    created_at=t1,
+                ),
+                InventoryAdjustment(
+                    product_id=tea_id,
+                    shop_id=shop_id,
+                    user_id=user_id,
+                    adjustment_type="set",
+                    previous_quantity=0,
+                    quantity_change=8,
+                    new_quantity=8,
+                    reason="Initial stock count",
+                    created_at=t2,
+                ),
+                InventoryAdjustment(
+                    product_id=coffee_id,
+                    shop_id=shop_id,
+                    user_id=user_id,
+                    adjustment_type="decrease",
+                    previous_quantity=20,
+                    quantity_change=-5,
+                    new_quantity=15,
+                    reason="Damaged bags discarded",
+                    created_at=t3,
+                ),
+                InventoryAdjustment(
+                    product_id=other_prod_id,
+                    shop_id=other_shop_id,
+                    user_id=other_user_id,
+                    adjustment_type="increase",
+                    previous_quantity=0,
+                    quantity_change=5,
+                    new_quantity=5,
+                    reason="Other shop entry",
+                    created_at=t3,
+                ),
+            ]
+        )
+        seed.commit()
+
+    def override_get_db():
+        with Session(engine) as session:
+            yield session
+
+    session = AccessSession(
+        sub=user_id,
+        shop_id=shop_id,
+        email="tuan@khoai.vn",
+        jti=uuid.uuid4(),
+        exp=datetime.now(timezone.utc) + timedelta(hours=1),
+    )
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[require_active_session] = lambda: session
+
+    try:
+        with TestClient(app) as client:
+            # 1. All shop transactions sorted DESC by default, enriched with product & user info
+            all_res = client.get("/api/v1/inventory/adjustments")
+            assert all_res.status_code == 200
+            rows = all_res.json()
+            assert len(rows) == 3
+            assert [r["reason"] for r in rows] == [
+                "Damaged bags discarded",
+                "Initial stock count",
+                "Morning supplier delivery",
+            ]
+            assert rows[0]["product_name"] == "Robusta Beans"
+            assert rows[0]["sku"] == "COF-001"
+            assert rows[0]["user_name"] == "Lý Du Tuấn"
+
+            # 2. Ascending sort order
+            asc_res = client.get("/api/v1/inventory/adjustments?sort_order=asc")
+            assert asc_res.status_code == 200
+            assert asc_res.json()[0]["reason"] == "Morning supplier delivery"
+
+            # 3. Search by product name, SKU, or reason (case-insensitive)
+            by_sku = client.get("/api/v1/inventory/adjustments?search=tea-002")
+            assert by_sku.status_code == 200
+            assert len(by_sku.json()) == 1
+            assert by_sku.json()[0]["product_name"] == "Matcha Powder"
+
+            by_reason = client.get("/api/v1/inventory/adjustments?search=SUPPLIER")
+            assert by_reason.status_code == 200
+            assert len(by_reason.json()) == 1
+            assert by_reason.json()[0]["adjustment_type"] == "increase"
+
+            # 4. Filter by adjustment_type and date range
+            filtered = client.get(
+                "/api/v1/inventory/adjustments",
+                params={
+                    "start_date": "2026-11-26T00:00:00Z",
+                    "end_date": "2026-11-28T23:59:59Z",
+                },
+            )
+            assert filtered.status_code == 200
+            assert len(filtered.json()) == 1
+            assert filtered.json()[0]["sku"] == "TEA-002"
+
+            # 5. Invalid date range returns 400
+            bad_range = client.get(
+                "/api/v1/inventory/adjustments",
+                params={
+                    "start_date": "2026-11-30T00:00:00Z",
+                    "end_date": "2026-11-20T00:00:00Z",
+                },
+            )
+            assert bad_range.status_code == 400
+
+            # 6. Product-specific history with filter & 404 on unknown product
+            prod_res = client.get(
+                f"/api/v1/inventory/{coffee_id}/adjustments?adjustment_type=decrease"
+            )
+            assert prod_res.status_code == 200
+            assert len(prod_res.json()) == 1
+            assert prod_res.json()[0]["quantity_change"] == -5
+
+            assert (
+                client.get(f"/api/v1/inventory/{uuid.uuid4()}/adjustments").status_code
+                == 404
+            )
     finally:
         app.dependency_overrides.clear()
         engine.dispose()
