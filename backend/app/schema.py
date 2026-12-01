@@ -1,7 +1,8 @@
+from decimal import Decimal
 import uuid
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
-from typing import Literal
+from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator, model_validator
+from typing import Annotated, Literal
 class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=4, max_length=100)
     email: EmailStr = Field(..., min_length=4, max_length=20)
@@ -27,7 +28,7 @@ class RegisterRequest(BaseModel):
         if self.password != self.confirm_password:
             raise ValueError("Passwords do not match")
         return self
-    
+
 class RegisterResponse(BaseModel):
     user_id: uuid.UUID
     shop_id: uuid.UUID
@@ -93,3 +94,38 @@ class InventoryAdjustmentResponse(BaseModel):
     new_quantity: int
     reason: str
     created_at: datetime
+
+class CreateProductRequest(BaseModel):
+    product_name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)
+    ]
+    sku: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+    ]
+    product_category: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+    ]
+    description: str | None = None
+    unit_price: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
+
+class UpdateProductRequest(BaseModel):
+    product_name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)
+    ] | None = None
+    sku: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+    ] | None = None
+    product_category: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+    ] | None = None
+    description: str | None = None
+    unit_price: Decimal | None = Field(
+        default=None, ge=0, max_digits=12, decimal_places=2
+    )
+
+    @field_validator("product_name", "sku", "product_category", "unit_price")
+    @classmethod
+    def reject_explicit_null(cls, value):
+        if value is None:
+            raise ValueError("This field cannot be null.")
+        return value

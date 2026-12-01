@@ -1,7 +1,20 @@
 from datetime import datetime
-from uuid import UUID,uuid4
+from decimal import Decimal
+from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Index, Text, UniqueConstraint, func, text,CheckConstraint, DateTime, ForeignKey, Integer
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -107,4 +120,25 @@ class InventoryAdjustment(Base):
         DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),
+    )
+
+class Product(Base):
+    __tablename__ = "products"
+    __table_args__ = (
+        UniqueConstraint("shop_id", "sku", name="uq_products_shop_id_sku"),
+    )
+
+    product_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    shop_id: Mapped[UUID] = mapped_column(
+        ForeignKey("shops.shop_id"), index=True
+    )
+    product_name: Mapped[str] = mapped_column(Text)
+    sku: Mapped[str] = mapped_column(Text)
+    product_category: Mapped[str] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    status: Mapped[str] = mapped_column(
+        String(20),
+        default="ACTIVE",
+        server_default="ACTIVE",
     )
