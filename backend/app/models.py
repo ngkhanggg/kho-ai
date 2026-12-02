@@ -107,7 +107,7 @@ class InventoryAdjustment(Base):
         ForeignKey("shops.shop_id", ondelete="CASCADE"),
         nullable=False,
     )
-    user_id: Mapped[UUID] = mapped_column(
+    user_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.user_id", ondelete="SET NULL"),
         nullable=True,
     )

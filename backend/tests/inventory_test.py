@@ -12,7 +12,7 @@ from app.main import app
 from app.ports import InMemoryInventoryRepository
 from app.sessions import AccessSession, require_active_session
 from app.db import Base, make_engine
-from app.models import InventoryItem, Shop, User
+from app.models import InventoryItem, Shop, User, InventoryAdjustment
 from app.db import Base,get_db
 
 @pytest.fixture
@@ -298,6 +298,30 @@ def test_default_repository_adjust_stock_and_list_history():
                 == 404
             )
             assert client.get(f"/api/v1/inventory/{missing_id}/adjustments").status_code == 404
+
+            imported_id = uuid.uuid4()
+            with Session(engine) as db, db.begin():
+                db.add(
+                    InventoryAdjustment(
+                        adjustment_id=imported_id,
+                        product_id=product_id,
+                        shop_id=shop_id,
+                        user_id=None,
+                        adjustment_type="set",
+                        previous_quantity=10,
+                        quantity_change=0,
+                        new_quantity=10,
+                        reason="Imported demo history",
+                        created_at=now - timedelta(days=1),
+                    )
+                )
+
+            response = client.get(f"/api/v1/inventory/{product_id}/adjustments")
+            assert response.status_code == 200
+
+            entries = {row["adjustment_id"]: row for row in response.json()}
+            assert entries[str(imported_id)]["user_id"] is None
+            assert entries[created["adjustment_id"]]["user_id"] == str(user_id)
     finally:
         app.dependency_overrides.clear()
         engine.dispose()

@@ -52,7 +52,7 @@ class InventoryAdjustmentRecord(BaseModel):
     adjustment_id:uuid.UUID
     product_id: uuid.UUID
     shop_id: uuid.UUID
-    user_id: uuid.UUID
+    user_id: uuid.UUID | None
     adjustment_type: Literal["increase", "decrease", "set"]
     previous_quantity: int
     quantity_change: int
