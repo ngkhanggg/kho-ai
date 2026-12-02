@@ -9,7 +9,11 @@ type SideModalProps = {
   onClose: () => void;
 };
 
-export default function SideModal({ product, open, onClose }: SideModalProps) {
+export default function ProductSideModal({
+  product,
+  open,
+  onClose,
+}: SideModalProps) {
   return (
     <>
       {/* Dimmed cover */}
@@ -46,15 +50,15 @@ export default function SideModal({ product, open, onClose }: SideModalProps) {
               className="w-full rounded-3xl my-4 max-h-2/4"
             />
 
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <div>Price</div>
-              <div className="col-span-3">{product.price} VND</div>
+              <div className="col-span-2">{product.price} VND</div>
 
               <div>Category</div>
-              <div className="col-span-3">{product.cat}</div>
+              <div className="col-span-2">{product.cat}</div>
 
               <div>Status</div>
-              <div className="col-span-3">
+              <div className="col-span-2">
                 {product.status === "active" ? (
                   <ActiveChip />
                 ) : (
@@ -64,7 +68,7 @@ export default function SideModal({ product, open, onClose }: SideModalProps) {
 
               <div>Description</div>
               {/* <div>{product.description}</div> */}
-              <div className="col-span-3">
+              <div className="col-span-2">
                 Lorem ipsum, dolor sit amet consectetur adipisicing elit. At
                 adipisci nobis aliquam nesciunt dolore ipsa molestias quo
                 similique dicta accusamus suscipit, id assumenda optio

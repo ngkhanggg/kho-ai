@@ -2,10 +2,11 @@ import { Ellipsis } from "lucide-react";
 import type { Product } from "../../features/product-management/types";
 import ActiveChip from "./chips/ActiveChip";
 import InActiveChip from "./chips/InActiveChip";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import TablePagination from "./TablePagination";
-import SideModal from "./SideModal";
-import { useState } from "react";
+import ProductSideModal from "./ProductSideModal";
+import { useEffect, useState } from "react";
+import InventorySideModal from "../inventory/InvetorySideModal";
 
 const ITEM_PER_PAGE = 10;
 
@@ -14,6 +15,10 @@ export default function ProductTable({ products }: { products: Product[] }) {
   const [open, setOpen] = useState(false);
 
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const currentPath = location.pathname;
+
+  const isProduct = currentPath === "/products";
 
   const page = Number(searchParams.get("page")) || 1;
   const totalPages = Math.ceil(products.length / ITEM_PER_PAGE);
@@ -26,6 +31,9 @@ export default function ProductTable({ products }: { products: Product[] }) {
     setOpen(true);
   }
 
+  useEffect(() => {
+    console.log(currentPath);
+  }, []);
   return (
     <>
       <table className="w-full table-fixed border border-separate border-spacing-0 rounded-xl overflow-hidden border-outline">
@@ -92,11 +100,21 @@ export default function ProductTable({ products }: { products: Product[] }) {
       </table>
       <TablePagination page={page} totalPages={totalPages} />
 
-      <SideModal
-        product={selected}
-        open={open}
-        onClose={() => setOpen(false)}
-      />
+      {isProduct && (
+        <ProductSideModal
+          product={selected}
+          open={open}
+          onClose={() => setOpen(false)}
+        />
+      )}
+
+      {!isProduct && (
+        <InventorySideModal
+          product={selected}
+          open={open}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }
