@@ -216,6 +216,37 @@ class PostgreInventoryRepository:
                     func.lower(func.coalesce(Product.sku, "")).like(pattern),
                 )
             )
+        if search and search.strip():
+            escaped = (
+                search.strip()
+                .lower()
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            )
+            pattern = f"%{escaped}%"
+            stmt = stmt.where(
+                or_(
+                    func.lower(InventoryAdjustment.reason).like(pattern, escape="\\"),
+                    func.lower(func.coalesce(Product.product_name, "")).like(
+                        pattern, escape="\\"
+                    ),
+                    func.lower(func.coalesce(Product.sku, "")).like(
+                        pattern, escape="\\"
+                    ),
+                )
+            )
+
+        if sort_order == "asc":
+            stmt = stmt.order_by(
+                asc(InventoryAdjustment.created_at),
+                asc(InventoryAdjustment.adjustment_id),
+            )
+        else:
+            stmt = stmt.order_by(
+                desc(InventoryAdjustment.created_at),
+                desc(InventoryAdjustment.adjustment_id),
+            )
 
         order_col = (
             asc(InventoryAdjustment.created_at)

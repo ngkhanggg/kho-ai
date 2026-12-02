@@ -566,3 +566,185 @@ def test_khoai_48_shop_and_product_history_filters_and_sorting():
     finally:
         app.dependency_overrides.clear()
         engine.dispose()
+def test_khoai_48_review_edge_cases():
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+
+    @event.listens_for(engine, "connect")
+    def set_sqlite_pragma(dbapi_connection, *_args):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+        dbapi_connection.create_function("gen_random_uuid", 0, lambda: str(uuid.uuid4()))
+
+    Base.metadata.create_all(engine)
+
+    shop_id = uuid.uuid4()
+    user_id = uuid.uuid4()
+    product_id = uuid.uuid4()
+
+    shared_ts = datetime(2026, 11, 27, 12, 0, tzinfo=timezone.utc)
+    older_ts = datetime(2026, 11, 25, 8, 0, tzinfo=timezone.utc)
+
+    with Session(engine) as seed:
+        seed.add(Shop(shop_id=shop_id, name="Main Shop"))
+        seed.commit()
+
+        seed.add(
+            User(
+                user_id=user_id,
+                shop_id=shop_id,
+                full_name="Lý Du Tuấn",
+                email="tuan@khoai.vn",
+                password_hash="hashed",
+            )
+        )
+        seed.add(
+            Product(
+                product_id=product_id,
+                shop_id=shop_id,
+                product_name="Arabica Reserve",
+                sku="ARA-100",
+                product_category="Coffee",
+                unit_price=Decimal("150000.00"),
+            )
+        )
+        seed.add(
+            InventoryItem(
+                product_id=product_id,
+                shop_id=shop_id,
+                stock_quantity=30,
+                updated_at=shared_ts,
+            )
+        )
+        seed.commit()
+
+        seed.add_all(
+            [
+                # 1. Deleted user (user_id=None) + literal '%' and '_' in reason
+                InventoryAdjustment(
+                    product_id=product_id,
+                    shop_id=shop_id,
+                    user_id=None,
+                    adjustment_type="increase",
+                    previous_quantity=0,
+                    quantity_change=10,
+                    new_quantity=10,
+                    reason="50% promo_pack intake",
+                    created_at=older_ts,
+                ),
+                # 2 & 3. Two records sharing the exact same created_at timestamp
+                InventoryAdjustment(
+                    product_id=product_id,
+                    shop_id=shop_id,
+                    user_id=user_id,
+                    adjustment_type="increase",
+                    previous_quantity=10,
+                    quantity_change=10,
+                    new_quantity=20,
+                    reason="Batch A arrival",
+                    created_at=shared_ts,
+                ),
+                InventoryAdjustment(
+                    product_id=product_id,
+                    shop_id=shop_id,
+                    user_id=user_id,
+                    adjustment_type="increase",
+                    previous_quantity=20,
+                    quantity_change=10,
+                    new_quantity=30,
+                    reason="Batch B arrival",
+                    created_at=shared_ts,
+                ),
+            ]
+        )
+        seed.commit()
+
+    def override_get_db():
+        with Session(engine) as session:
+            yield session
+
+    session = AccessSession(
+        sub=user_id,
+        shop_id=shop_id,
+        email="tuan@khoai.vn",
+        jti=uuid.uuid4(),
+        exp=datetime.now(timezone.utc) + timedelta(hours=1),
+    )
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[require_active_session] = lambda: session
+
+    try:
+        with TestClient(app) as client:
+            # 1. Record with user_id=NULL does not 500 on shop-wide or product-specific routes
+            all_res = client.get("/api/v1/inventory/adjustments")
+            assert all_res.status_code == 200
+            all_rows = all_res.json()
+            assert len(all_rows) == 3
+            null_user_rows = [r for r in all_rows if r["user_id"] is None]
+            assert len(null_user_rows) == 1
+            assert null_user_rows[0]["user_name"] is None
+
+            prod_res = client.get(f"/api/v1/inventory/{product_id}/adjustments")
+            assert prod_res.status_code == 200
+            assert len(prod_res.json()) == 3
+
+            # 2. Mixed naive start_date + timezone-aware end_date normalizes cleanly
+            mixed_ok = client.get(
+                "/api/v1/inventory/adjustments",
+                params={
+                    "start_date": "2026-11-26",
+                    "end_date": "2026-11-27T23:59:59Z",
+                },
+            )
+            assert mixed_ok.status_code == 200
+            assert len(mixed_ok.json()) == 2
+
+            mixed_invalid = client.get(
+                "/api/v1/inventory/adjustments",
+                params={
+                    "start_date": "2026-11-28",
+                    "end_date": "2026-11-27T23:59:59Z",
+                },
+            )
+            assert mixed_invalid.status_code == 400
+
+            # 3. Consecutive pages across identical created_at timestamps do not skip or duplicate
+            page_1 = client.get(
+                "/api/v1/inventory/adjustments",
+                params={"limit": 1, "offset": 0},
+            )
+            page_2 = client.get(
+                "/api/v1/inventory/adjustments",
+                params={"limit": 1, "offset": 1},
+            )
+            assert page_1.status_code == 200
+            assert page_2.status_code == 200
+            first_item = page_1.json()[0]
+            second_item = page_2.json()[0]
+            assert first_item["created_at"] == second_item["created_at"]
+            assert first_item["adjustment_id"] != second_item["adjustment_id"]
+            assert {first_item["reason"], second_item["reason"]} == {
+                "Batch A arrival",
+                "Batch B arrival",
+            }
+
+            # 4. '%' and '_' in search match literally instead of acting as SQL LIKE wildcards
+            pct_res = client.get("/api/v1/inventory/adjustments", params={"search": "%"})
+            assert pct_res.status_code == 200
+            assert len(pct_res.json()) == 1
+            assert pct_res.json()[0]["reason"] == "50% promo_pack intake"
+
+            underscore_res = client.get(
+                "/api/v1/inventory/adjustments", params={"search": "_"}
+            )
+            assert underscore_res.status_code == 200
+            assert len(underscore_res.json()) == 1
+            assert underscore_res.json()[0]["reason"] == "50% promo_pack intake"
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()

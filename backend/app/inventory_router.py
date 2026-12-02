@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime
 from typing import Annotated , Literal
+from datetime import timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status , Query
 from sqlalchemy.orm import Session
@@ -38,14 +39,28 @@ def _to_adjustment_response(
         reason=entry.reason,
         created_at=entry.created_at,
     )
+def _normalize_utc(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    if value.tzinfo is None or value.tzinfo.utcoffset(value) is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
 def _validate_date_range(
     start_date: datetime | None, end_date: datetime | None
-) -> None:
-    if start_date is not None and end_date is not None and start_date > end_date:
+) -> tuple[datetime | None, datetime | None]:
+    normalized_start = _normalize_utc(start_date)
+    normalized_end = _normalize_utc(end_date)
+    if (
+        normalized_start is not None
+        and normalized_end is not None
+        and normalized_start > normalized_end
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="start_date cannot be after end_date.",
         )
+    return normalized_start, normalized_end
 @router.get("", response_model=list[InventoryItemResponse])
 def list_inventory(
     session: Annotated[AccessSession, Depends(require_active_session)],

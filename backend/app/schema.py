@@ -105,7 +105,7 @@ class InventoryAdjustmentResponse(BaseModel):
     adjustment_id:uuid.UUID
     product_id: uuid.UUID
     shop_id: uuid.UUID
-    user_id: uuid.UUID | None
+    user_id: uuid.UUID | None = None
     user_name: str | None = None
     product_name: str | None = None
     sku: str | None = None
