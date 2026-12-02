@@ -52,7 +52,10 @@ class InventoryAdjustmentRecord(BaseModel):
     adjustment_id:uuid.UUID
     product_id: uuid.UUID
     shop_id: uuid.UUID
-    user_id: uuid.UUID | None
+    user_id: uuid.UUID | None = None
+    user_name: str | None = None
+    product_name: str | None = None
+    sku: str | None = None
     adjustment_type: Literal["increase", "decrease", "set"]
     previous_quantity: int
     quantity_change: int
@@ -75,8 +78,31 @@ class InventoryRepositoryProtocol(Protocol):
         reason: str,
     ) -> InventoryAdjustmentRecord: ...
     def list_adjustments(
-        self, shop_id: uuid.UUID, product_id: uuid.UUID
+        self,
+        shop_id: uuid.UUID,
+        product_id: uuid.UUID,
+        *,
+        adjustment_type: Literal["increase", "decrease", "set"] | None = None,
+        search: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        sort_order: Literal["asc", "desc"] = "desc",
+        limit: int = 50,
+        offset: int = 0,
     ) -> list[InventoryAdjustmentRecord] | None: ...
+    def list_shop_adjustments(
+        self,
+        shop_id: uuid.UUID,
+        *,
+        product_id: uuid.UUID | None = None,
+        adjustment_type: Literal["increase", "decrease", "set"] | None = None,
+        search: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        sort_order: Literal["asc", "desc"] = "desc",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[InventoryAdjustmentRecord]: ...
 
 class InMemoryInventoryRepository:
     def __init__(self) -> None:
@@ -96,6 +122,7 @@ class InMemoryInventoryRepository:
         self._items[(shop_id, product_id)] = record
         self._adjustments.setdefault((shop_id,product_id), [])
         return record
+    
     def list_by_shop(self,shop_id: uuid.UUID) -> list[InventoryRecord]:
         return[
             item for (item_shop_id, _), item in self._items.items()
@@ -142,10 +169,89 @@ class InMemoryInventoryRepository:
         )
         self._adjustments.setdefault((shop_id, product_id), []).insert(0, adjustment)
         return adjustment
-
+    @staticmethod
+    def _filter_entries(
+        entries: list[InventoryAdjustmentRecord],
+        *,
+        adjustment_type: Literal["increase", "decrease", "set"] | None = None,
+        search: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        sort_order: Literal["asc", "desc"] = "desc",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[InventoryAdjustmentRecord]:
+        filtered = list(entries)
+        if adjustment_type is not None:
+            filtered = [e for e in filtered if e.adjustment_type == adjustment_type]
+        if start_date is not None:
+            filtered = [e for e in filtered if e.created_at >= start_date]
+        if end_date is not None:
+            filtered = [e for e in filtered if e.created_at <= end_date]
+        if search and search.strip():
+            needle = search.strip().lower()
+            filtered = [
+                e
+                for e in filtered
+                if needle in e.reason.lower()
+                or (e.product_name and needle in e.product_name.lower())
+                or (e.sku and needle in e.sku.lower())
+            ]
+        filtered.sort(key=lambda e:(e.created_at, str(e.adjustment_id)), reverse=(sort_order == "desc"))
+        return filtered[offset : offset + limit]
+    
     def list_adjustments(
-        self, shop_id: uuid.UUID, product_id: uuid.UUID
+       self,
+        shop_id: uuid.UUID,
+        product_id: uuid.UUID,
+        *,
+        adjustment_type: Literal["increase", "decrease", "set"] | None = None,
+        search: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        sort_order: Literal["asc", "desc"] = "desc",
+        limit: int = 50,
+        offset: int = 0,
     ) -> list[InventoryAdjustmentRecord] | None:
         if (shop_id, product_id) not in self._items:
             return None
-        return list(self._adjustments.get((shop_id, product_id), []))
+        return list(self._filter_entries(
+            self._adjustments.get((shop_id, product_id), []),
+            adjustment_type=adjustment_type,
+            search=search,
+            start_date=start_date,
+            end_date=end_date,
+            sort_order=sort_order,
+            limit=limit,
+            offset=offset,
+        ))
+    def list_shop_adjustments(
+        self,
+        shop_id: uuid.UUID,
+        *,
+        product_id: uuid.UUID | None = None,
+        adjustment_type: Literal["increase", "decrease", "set"] | None = None,
+        search: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        sort_order: Literal["asc", "desc"] = "desc",
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[InventoryAdjustmentRecord]:
+        entries: list[InventoryAdjustmentRecord] = []
+        for (entry_shop_id, entry_product_id), product_entries in self._adjustments.items():
+            if entry_shop_id != shop_id:
+                continue
+            if product_id is not None and entry_product_id != product_id:
+                continue
+            entries.extend(product_entries)
+        return self._filter_entries(
+            entries,
+            adjustment_type=adjustment_type,
+            search=search,
+            start_date=start_date,
+            end_date=end_date,
+            sort_order=sort_order,
+            limit=limit,
+            offset=offset,
+        )
