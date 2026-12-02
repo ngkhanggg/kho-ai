@@ -1,0 +1,83 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Parameters:
+    
+    AmiId:
+        Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+        Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+    
+    InstanceType:
+        Type: String
+        Default: t3.small
+        AllowedValues:
+          - t3.micro
+          - t3.small
+          - t3.medium
+    
+    KeyPairName:
+        Type: AWS::EC2::KeyPair::KeyName
+    
+    AllowedSSHCidr:
+        Type: String
+        Default: 0.0.0.0/0
+
+Resources:
+    KhoAIBackendSecurityGroup:
+        Type: AWS::EC2::SecurityGroup
+        Properties:
+            GroupDescription: Security group for KhoAI backend EC2
+            SecurityGroupIngress:
+              - IpProtocol: tcp
+                FromPort: 22
+                ToPort: 22
+                CidrIp: !Ref AllowedSSHCidr
+            
+              - IpProtocol: tcp
+                FromPort: 8000
+                ToPort: 8000
+                CidrIp: 0.0.0.0/0
+    
+    KhoAIBackendInstance:
+        Type: AWS::EC2::Instance
+        Properties:
+            ImageId: !Ref AmiId
+            InstanceType: !Ref InstanceType
+            KeyName: !Ref KeyPairName
+            IamInstanceProfile: !ImportValue KhoAI-IAM-InstanceProfileName
+            SecurityGroupIds:
+              - !GetAtt KhoAIBackendSecurityGroup.GroupId
+            BlockDeviceMappings:
+              - DeviceName: /dev/xvda
+                Ebs:
+                    VolumeSize: 30
+                    VolumeType: gp3
+                    Encrypted: true
+                    DeleteOnTermination: true
+    
+    KhoAIBackendElasticIP:
+        Type: AWS::EC2::EIP
+        Properties:
+            Domain: vpc
+    
+    KhoAIBackendElasticIPAssociation:
+        Type: AWS::EC2::EIPAssociation
+        Properties:
+            InstanceId: !Ref KhoAIBackendInstance
+            AllocationId: !GetAtt KhoAIBackendElasticIP.AllocationId
+
+Outputs:
+    BackendInstanceId:
+        Value: !Ref KhoAIBackendInstance
+        Export:
+            Name: KhoAI-Compute-InstanceId
+
+    BackendPublicIP:
+        Value: !GetAtt KhoAIBackendInstance.PublicIp
+
+    BackendSecurityGroupId:
+        Value: !GetAtt KhoAIBackendSecurityGroup.GroupId
+
+    BackendElasticIP:
+        Value: !Ref KhoAIBackendElasticIP
+        Export:
+            Name: KhoAI-Compute-ElasticIP
