@@ -16,7 +16,7 @@ from pytest import MonkeyPatch, fixture
 from app.main import app
 from app.sessions import AccessSession, require_active_session
 from app.db import Base, get_db
-from app.models import Product, Shop
+from app.models import InventoryItem, Product, Shop
 
 def test_list_products_requires_a_session():
     with TestClient(app) as client:
@@ -44,6 +44,7 @@ def signed_in_products(tmp_path, monkeypatch: MonkeyPatch):
         tables = [
             Base.metadata.tables[Shop.__tablename__],
             Base.metadata.tables[Product.__tablename__],
+            Base.metadata.tables[InventoryItem.__tablename__],
         ]
         Base.metadata.create_all(engine, tables=tables)
 
@@ -198,6 +199,66 @@ def test_create_product_saves_product_for_signed_in_shop(signed_in_products):
         assert saved_product.unit_price == Decimal("9.99")
         assert saved_product.description is None
 
+def test_new_product_can_be_adjusted_and_has_inventory_history(tmp_path, monkeypatch):
+    database_url = f"sqlite:///{tmp_path / 'product-inventory.db'}"
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.setenv("JWT_SECRET_KEY", "a" * 64)
+    engine = create_engine(database_url)
+    try:
+        Base.metadata.create_all(engine)
+    finally:
+        engine.dispose()
+
+    origin = "https://khoai.test"
+    credentials = {"email": "owner@khoai.vn", "password": "Password123"}
+    with TestClient(app, base_url=origin, headers={"Origin": origin}) as client:
+        registered = client.post(
+            "/api/v1/auth/register",
+            json={
+                **credentials,
+                "full_name": "Shop Owner",
+                "shop_name": "Shop A",
+                "confirm_password": credentials["password"],
+            },
+        )
+        assert registered.status_code == 201
+        assert client.post("/api/v1/auth/login", json=credentials).status_code == 200
+
+        created = client.post(
+            "/api/v1/products",
+            json={
+                "product_name": "Tea",
+                "sku": "TEA-001",
+                "product_category": "Groceries",
+                "unit_price": "9.99",
+            },
+        )
+        assert created.status_code == 201
+        inventory_url = f"/api/v1/inventory/{created.json()['product_id']}"
+        history_url = f"{inventory_url}/adjustments"
+
+        inventory = client.get(inventory_url)
+        assert inventory.status_code == 200
+        assert inventory.json()["stock_quantity"] == 0
+        assert inventory.json()["shop_id"] == registered.json()["shop_id"]
+
+        empty_history = client.get(history_url)
+        assert empty_history.status_code == 200
+        assert empty_history.json() == []
+
+        adjustment = client.post(
+            history_url,
+            json={"adjustment_type": "increase", "quantity": 5, "reason": "Delivery"},
+        )
+        assert adjustment.status_code == 201
+        assert adjustment.json()["new_quantity"] == 5
+        assert client.get(inventory_url).json()["stock_quantity"] == 5
+
+        history = client.get(history_url)
+        assert history.status_code == 200
+        assert history.json() == [adjustment.json()]
+
+
 def test_update_product_changes_only_supplied_fields(products_in_two_shops):
     client, own_product, _ = products_in_two_shops
     url = f"/api/v1/products/{own_product['product_id']}"
@@ -299,6 +360,10 @@ def test_create_product_rejects_duplicate_sku_in_the_same_shop(products_in_two_s
         catalogue = client.get("/api/v1/products")
         assert catalogue.status_code == 200
         assert catalogue.json() == [own_product]
+
+        inventory = client.get("/api/v1/inventory")
+        assert inventory.status_code == 200
+        assert inventory.json() == []
 
 def test_update_product_rejects_duplicate_sku_in_the_same_shop(products_in_two_shops):
     client, own_product, _ = products_in_two_shops
