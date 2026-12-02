@@ -62,6 +62,37 @@ def test_login_successful(client: TestClient, registered_user):
     assert claims["exp"] - claims["iat"] == data["expires_in"]
 
 
+@pytest.mark.parametrize(
+    ("local_part", "register_status", "login_status"),
+    [
+        pytest.param("a" * 64, 201, 200, id="254-byte-address"),
+        # Lowercasing İ adds a byte to an otherwise valid 254-byte address.
+        pytest.param("İ" + "a" * 62, 422, 422, id="over-limit-after-lowercasing"),
+    ],
+)
+def test_register_and_login_email_length(client, local_part, register_status, login_status):
+    domain = ".".join(("b" * 63, "c" * 63, "d" * 57, "com"))
+    email = f"{local_part}@{domain}"
+    assert len(email.encode("utf-8")) == 254
+
+    credentials = {"email": email, "password": "Password123"}
+    registration = client.post(
+        "/api/v1/auth/register",
+        json={
+            **credentials,
+            "full_name": "Nguyen Van A",
+            "shop_name": "KhoAI Store 1",
+            "confirm_password": credentials["password"],
+        },
+    )
+    assert registration.status_code == register_status
+
+    login = client.post(
+        "/api/v1/auth/login", headers={"Origin": LOGIN_ORIGIN}, json=credentials
+    )
+    assert login.status_code == login_status
+
+
 @pytest.mark.parametrize("origin", [None, "null", "https://other.khoai.test"])
 def test_login_rejects_untrusted_origins(client: TestClient, registered_user, origin):
     response = client.post(
