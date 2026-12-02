@@ -52,7 +52,7 @@ class InventoryAdjustmentRecord(BaseModel):
     adjustment_id:uuid.UUID
     product_id: uuid.UUID
     shop_id: uuid.UUID
-    user_id: uuid.UUID
+    user_id: uuid.UUID | None = None
     user_name: str | None = None
     product_name: str | None = None
     sku: str | None = None
@@ -197,7 +197,7 @@ class InMemoryInventoryRepository:
                 or (e.product_name and needle in e.product_name.lower())
                 or (e.sku and needle in e.sku.lower())
             ]
-        filtered.sort(key=lambda e: e.created_at, reverse=(sort_order == "desc"))
+        filtered.sort(key=lambda e:(e.created_at, str(e.adjustment_id)), reverse=(sort_order == "desc"))
         return filtered[offset : offset + limit]
     
     def list_adjustments(
