@@ -747,8 +747,4 @@ def test_khoai_48_review_edge_cases():
             assert underscore_res.json()[0]["reason"] == "50% promo_pack intake"
     finally:
         app.dependency_overrides.clear()
-<<<<<<< HEAD
         engine.dispose()
-=======
-        engine.dispose()
->>>>>>> 7c27b87758845a8d20216bd6352871cbca74b798
