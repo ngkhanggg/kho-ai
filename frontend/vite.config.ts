@@ -10,7 +10,11 @@ export default defineConfig({
       interval: 300,
     },
     proxy: {
-      "/api": process.env.API_PROXY_TARGET ?? "http://127.0.0.1:8000",
+      '/api': {
+        target: process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:8000',
+        // Keep the browser-facing host for FastAPI's same-origin check.
+        changeOrigin: false,
+      },
     },
   },
 });
