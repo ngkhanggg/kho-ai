@@ -1,11 +1,39 @@
 from decimal import Decimal
 import uuid
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator, model_validator
 from typing import Annotated, Literal
+
+from pydantic import (
+    BaseModel,
+    EmailStr,
+    Field,
+    StringConstraints,
+    ValidatorFunctionWrapHandler,
+    WrapValidator,
+    field_validator,
+    model_validator,
+)
+
+
+def _validate_and_normalize_email(value: object, handler: ValidatorFunctionWrapHandler) -> str:
+    email = handler(value)
+    normalized = email.strip().lower()
+    if normalized != email:
+        # Lowercasing Unicode can increase the byte length of the stored address.
+        handler(normalized)
+    return normalized
+
+
+BoundedEmail = Annotated[
+    EmailStr,
+    StringConstraints(max_length=254),
+    WrapValidator(_validate_and_normalize_email),
+]
+
+
 class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=4, max_length=100)
-    email: EmailStr = Field(..., min_length=4, max_length=20)
+    email: BoundedEmail
     shop_name:str = Field(...,max_length=100)
     password: str = Field(...,min_length=8, max_length=100)
     confirm_password: str= Field(...,min_length=8, max_length=100)
@@ -17,11 +45,6 @@ class RegisterRequest(BaseModel):
         if not cleaned:
             raise ValueError("Field cannot be blank")
         return cleaned
-
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, v:str) -> str:
-        return v.strip().lower()
 
     @model_validator(mode="after")
     def password_match(self) -> "RegisterRequest":
@@ -39,13 +62,8 @@ class RegisterResponse(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr = Field(..., min_length=4, max_length=20)
+    email: BoundedEmail
     password: str = Field(..., min_length=8, max_length=100)
-
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, v: str) -> str:
-        return v.strip().lower()
 
 
 class LoginResponse(BaseModel):
