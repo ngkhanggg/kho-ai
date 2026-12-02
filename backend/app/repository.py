@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid4
 from typing import Literal
 from datetime import datetime, timezone
 
@@ -249,6 +249,7 @@ class PostgreProductRepository:
         unit_price: Decimal
     ) -> Product:
         new_product = Product(
+            product_id=uuid4(),
             shop_id=shop_id,
             product_name=product_name.strip(),
             sku=sku.strip(),
@@ -256,7 +257,12 @@ class PostgreProductRepository:
             description=description.strip() if description else None,
             unit_price=unit_price
         )
-        self._db.add(new_product)
+        inventory_item = InventoryItem(
+            product_id=new_product.product_id,
+            shop_id=shop_id,
+            stock_quantity=0,
+        )
+        self._db.add_all([new_product, inventory_item])
         self._commit_product()
         self._db.refresh(new_product)
         return new_product
