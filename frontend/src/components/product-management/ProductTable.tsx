@@ -54,7 +54,6 @@ export default function ProductTable({ products }: { products: Product[] }) {
           {pageItems.map((product, i) => (
             <tr
               key={product.sku}
-              onClick={() => openProduct(product)}
               className={
                 i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"
               }
@@ -66,7 +65,12 @@ export default function ProductTable({ products }: { products: Product[] }) {
                     alt=""
                     className="w-8 h-8 rounded-lg"
                   />
-                  {product.name} {i + 1}
+                  <span
+                    className="cursor-pointer"
+                    onClick={() => openProduct(product)}
+                  >
+                    {product.name} {i + 1}{" "}
+                  </span>
                 </div>
               </td>
               <td className="p-2">{product.sku}</td>
