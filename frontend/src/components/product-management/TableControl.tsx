@@ -17,7 +17,6 @@ export default function TableControl() {
           </div>
         </div>
       </div>
-      ;
     </>
   );
 }

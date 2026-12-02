@@ -2,8 +2,20 @@ import { Ellipsis } from "lucide-react";
 import type { Product } from "../../features/product-management/types";
 import ActiveChip from "./chips/ActiveChip";
 import InActiveChip from "./chips/InActiveChip";
+import { useSearchParams } from "react-router-dom";
+import TablePagination from "./TablePagination";
+
+const ITEM_PER_PAGE = 10;
 
 export default function ProductTable({ products }: { products: Product[] }) {
+  const [searchParams] = useSearchParams();
+
+  const page = Number(searchParams.get("page")) || 1;
+  const totalPages = Math.ceil(products.length / ITEM_PER_PAGE);
+
+  const start = (page - 1) * ITEM_PER_PAGE;
+  const pageItems = products.slice(start, start + ITEM_PER_PAGE);
+
   return (
     <>
       <table className="w-full table-fixed border border-separate border-spacing-0 rounded-xl overflow-hidden border-outline">
@@ -29,7 +41,7 @@ export default function ProductTable({ products }: { products: Product[] }) {
         </thead>
 
         <tbody>
-          {products.map((product, i) => (
+          {pageItems.map((product, i) => (
             <tr
               key={product.sku}
               className={
@@ -63,7 +75,7 @@ export default function ProductTable({ products }: { products: Product[] }) {
           ))}
         </tbody>
       </table>
-      ;
+      <TablePagination page={page} totalPages={totalPages} />
     </>
   );
 }

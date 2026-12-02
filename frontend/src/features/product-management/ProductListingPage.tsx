@@ -1,17 +1,10 @@
 import { Plus } from "lucide-react";
 import { fakeProducts } from "./fakeProducts";
-import TablePagination, {
-  usePagination,
-} from "../../components/product-management/TablePagination";
 import ProductTable from "../../components/product-management/ProductTable";
 import TableControl from "../../components/product-management/TableControl";
+import TablePagination from "../../components/product-management/TablePagination";
 
 export default function ProductListingPage({ title }: { title: string }) {
-  const { items, start, page, totalPages, goTo } = usePagination(
-    fakeProducts,
-    10,
-  );
-
   return (
     <>
       <div className="px-4 py-4">
@@ -28,9 +21,6 @@ export default function ProductListingPage({ title }: { title: string }) {
 
         {/* Table */}
         <ProductTable products={fakeProducts} />
-
-        {/* Pagination */}
-        <TablePagination page={page} totalPages={totalPages} onChange={goTo} />
       </div>
     </>
   );
