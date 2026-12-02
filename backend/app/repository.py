@@ -158,6 +158,15 @@ class PostgreInventoryRepository:
             self._db.add(adjustment)
             self._db.commit()
             self._db.refresh(adjustment)
+            product_row = self._db.execute(
+            select(Product.product_name, Product.sku).where(
+                Product.product_id == product_id,
+                Product.shop_id == shop_id,
+            )
+            ).first()
+            user_name = self._db.scalar(
+            select(User.full_name).where(User.user_id == user_id)
+            )
         except Exception:
             self._db.rollback()
             raise
@@ -167,6 +176,9 @@ class PostgreInventoryRepository:
             product_id=adjustment.product_id,
             shop_id=adjustment.shop_id,
             user_id=adjustment.user_id,
+            user_name=user_name,
+            product_name=product_row[0] if product_row else None,
+            sku=product_row[1] if product_row else None,
             adjustment_type=adjustment.adjustment_type,  # type: ignore[arg-type]
             previous_quantity=adjustment.previous_quantity,
             quantity_change=adjustment.quantity_change,
