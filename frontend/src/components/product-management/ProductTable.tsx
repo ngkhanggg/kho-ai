@@ -4,10 +4,15 @@ import ActiveChip from "./chips/ActiveChip";
 import InActiveChip from "./chips/InActiveChip";
 import { useSearchParams } from "react-router-dom";
 import TablePagination from "./TablePagination";
+import SideModal from "./SideModal";
+import { useState } from "react";
 
 const ITEM_PER_PAGE = 10;
 
 export default function ProductTable({ products }: { products: Product[] }) {
+  const [selected, setSelected] = useState<Product | null>(null);
+  const [open, setOpen] = useState(false);
+
   const [searchParams] = useSearchParams();
 
   const page = Number(searchParams.get("page")) || 1;
@@ -15,6 +20,11 @@ export default function ProductTable({ products }: { products: Product[] }) {
 
   const start = (page - 1) * ITEM_PER_PAGE;
   const pageItems = products.slice(start, start + ITEM_PER_PAGE);
+
+  function openProduct(product: Product) {
+    setSelected(product);
+    setOpen(true);
+  }
 
   return (
     <>
@@ -44,6 +54,7 @@ export default function ProductTable({ products }: { products: Product[] }) {
           {pageItems.map((product, i) => (
             <tr
               key={product.sku}
+              onClick={() => openProduct(product)}
               className={
                 i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"
               }
@@ -76,6 +87,12 @@ export default function ProductTable({ products }: { products: Product[] }) {
         </tbody>
       </table>
       <TablePagination page={page} totalPages={totalPages} />
+
+      <SideModal
+        product={selected}
+        open={open}
+        onClose={() => setOpen(false)}
+      />
     </>
   );
 }
