@@ -85,6 +85,11 @@ Outputs:
         Export:
             Name: KhoAI-IAM-BackendRoleArn
 
+    BackendInstanceProfileName:
+        Value: !Ref KhoAIBackendInstanceProfile
+        Export:
+            Name: KhoAI-IAM-InstanceProfileName
+
     BackendInstanceProfileArn:
         Value: !GetAtt KhoAIBackendInstanceProfile.Arn
         Export:
