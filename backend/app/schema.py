@@ -1,10 +1,39 @@
+from decimal import Decimal
 import uuid
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
-from typing import Literal
+from typing import Annotated, Literal
+
+from pydantic import (
+    BaseModel,
+    EmailStr,
+    Field,
+    StringConstraints,
+    ValidatorFunctionWrapHandler,
+    WrapValidator,
+    field_validator,
+    model_validator,
+)
+
+
+def _validate_and_normalize_email(value: object, handler: ValidatorFunctionWrapHandler) -> str:
+    email = handler(value)
+    normalized = email.strip().lower()
+    if normalized != email:
+        # Lowercasing Unicode can increase the byte length of the stored address.
+        handler(normalized)
+    return normalized
+
+
+BoundedEmail = Annotated[
+    EmailStr,
+    StringConstraints(max_length=254),
+    WrapValidator(_validate_and_normalize_email),
+]
+
+
 class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=4, max_length=100)
-    email: EmailStr = Field(..., min_length=4, max_length=20)
+    email: BoundedEmail
     shop_name:str = Field(...,max_length=100)
     password: str = Field(...,min_length=8, max_length=100)
     confirm_password: str= Field(...,min_length=8, max_length=100)
@@ -17,17 +46,12 @@ class RegisterRequest(BaseModel):
             raise ValueError("Field cannot be blank")
         return cleaned
 
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, v:str) -> str:
-        return v.strip().lower()
-
     @model_validator(mode="after")
     def password_match(self) -> "RegisterRequest":
         if self.password != self.confirm_password:
             raise ValueError("Passwords do not match")
         return self
-    
+
 class RegisterResponse(BaseModel):
     user_id: uuid.UUID
     shop_id: uuid.UUID
@@ -38,13 +62,8 @@ class RegisterResponse(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr = Field(..., min_length=4, max_length=20)
+    email: BoundedEmail
     password: str = Field(..., min_length=8, max_length=100)
-
-    @field_validator("email")
-    @classmethod
-    def normalize_email(cls, v: str) -> str:
-        return v.strip().lower()
 
 
 class LoginResponse(BaseModel):
@@ -86,10 +105,48 @@ class InventoryAdjustmentResponse(BaseModel):
     adjustment_id:uuid.UUID
     product_id: uuid.UUID
     shop_id: uuid.UUID
-    user_id: uuid.UUID
+    user_id: uuid.UUID | None = None
+    user_name: str | None = None
+    product_name: str | None = None
+    sku: str | None = None
     adjustment_type: Literal["increase", "decrease", "set"]
     previous_quantity: int
     quantity_change: int
     new_quantity: int
     reason: str
     created_at: datetime
+
+class CreateProductRequest(BaseModel):
+    product_name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)
+    ]
+    sku: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+    ]
+    product_category: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+    ]
+    description: str | None = None
+    unit_price: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
+
+class UpdateProductRequest(BaseModel):
+    product_name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)
+    ] | None = None
+    sku: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+    ] | None = None
+    product_category: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+    ] | None = None
+    description: str | None = None
+    unit_price: Decimal | None = Field(
+        default=None, ge=0, max_digits=12, decimal_places=2
+    )
+
+    @field_validator("product_name", "sku", "product_category", "unit_price")
+    @classmethod
+    def reject_explicit_null(cls, value):
+        if value is None:
+            raise ValueError("This field cannot be null.")
+        return value
