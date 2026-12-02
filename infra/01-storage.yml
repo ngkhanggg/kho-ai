@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Parameters:
+    BucketName:
+        Type: String
+        Default: rmit-2026c-isys2101-khoai
+        AllowedPattern: "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"
+
+Resources:
+    KhoAIStorageBucket:
+        Type: AWS::S3::Bucket
+        
+        DeletionPolicy: Retain
+        UpdateReplacePolicy: Retain
+        
+        Properties:
+            BucketName: !Ref BucketName
+            
+            # Prevent public access
+            PublicAccessBlockConfiguration:
+                BlockPublicAcls: true
+                IgnorePublicAcls: true
+                BlockPublicPolicy: true
+                RestrictPublicBuckets: true
+            
+            # Enable server-side encryption
+            BucketEncryption:
+                ServerSideEncryptionConfiguration:
+                  - ServerSideEncryptionByDefault:
+                        SSEAlgorithm: AES256
+            
+            # Enfore bucket ownership
+            OwnershipControls:
+                Rules:
+                  - ObjectOwnership: BucketOwnerEnforced
+            
+            Tags:
+              - Key: Project
+                Value: KhoAI
+              - Key: ManagedBy
+                Value: CloudFormation
+
+Outputs:
+    BucketName:
+        Value: !Ref KhoAIStorageBucket
+        Export:
+            Name: KhoAI-Storage-BucketName
+    
+    BucketArn:
+        Value: !GetAtt KhoAIStorageBucket.Arn
+        Export:
+            Name: KhoAI-Storage-BucketArn
+    
+    BucketRegion:
+        Value: !Ref AWS::Region

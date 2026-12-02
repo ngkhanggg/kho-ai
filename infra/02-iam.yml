@@ -1,0 +1,96 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Resources:
+    # IAM user for uploading images to S3
+    KhoAIImageUploadUser:
+        Type: AWS::IAM::User
+        Properties:
+            UserName: khoai-s3-uploader
+            Policies:
+              - PolicyName: KhoAIImageUploadPolicy
+                PolicyDocument:
+                    Version: "2012-10-17"
+                    Statement:
+                      - Sid: AllowBucketLocation
+                        Effect: Allow
+                        Action:
+                          - s3:GetBucketLocation
+                        Resource: !ImportValue KhoAI-Storage-BucketArn
+                        
+                      - Sid: AllowListImageImagePrefix
+                        Effect: Allow
+                        Action:
+                          - s3:ListBucket
+                        Resource: !ImportValue KhoAI-Storage-BucketArn
+                        Condition:
+                            StringLike:
+                                s3:prefix:
+                                  - hm/images
+                                  - hm/images/*
+                      - Sid: AllowImageUpload
+                        Effect: Allow
+                        Action:
+                          - s3:PutObject
+                          - s3:AbortMultipartUpload
+                        Resource: !Sub
+                          - "${BucketArn}/hm/images/*"
+                          - BucketArn: !ImportValue KhoAI-Storage-BucketArn
+    
+    KhoAIBackendReadOnlyPolicy:
+        Type: AWS::IAM::ManagedPolicy
+        Properties:
+            ManagedPolicyName: KhoAI-Backend-S3-ReadOnly
+            PolicyDocument:
+                Version: "2012-10-17"
+                Statement:
+                  - Sid: AllowReadImages
+                    Effect: Allow
+                    Action:
+                      - s3:GetObject
+                    Resource: !Sub
+                      - "${BucketArn}/hm/images/*"
+                      - BucketArn: !ImportValue KhoAI-Storage-BucketArn
+    
+    KhoAIBackendEC2Role:
+        Type: AWS::IAM::Role
+        Properties:
+            RoleName: KhoAI-Backend-EC2-Role
+            AssumeRolePolicyDocument:
+                Version: "2012-10-17"
+                Statement:
+                  - Sid: AllowReadImages
+                    Effect: Allow
+                    Principal:
+                        Service: ec2.amazonaws.com
+                    Action:
+                      - sts:AssumeRole
+            ManagedPolicyArns:
+              - !Ref KhoAIBackendReadOnlyPolicy
+    
+    KhoAIBackendInstanceProfile:
+        Type: AWS::IAM::InstanceProfile
+        Properties:
+            InstanceProfileName: KhoAI-Backend-Instance-Profile
+            Roles:
+              - !Ref KhoAIBackendEC2Role
+
+Outputs:
+    ImageUploadUserName:
+        Value: !Ref KhoAIImageUploadUser
+        Export:
+            Name: KhoAI-IAM-UploadUserName
+
+    BackendRoleArn:
+        Value: !GetAtt KhoAIBackendEC2Role.Arn
+        Export:
+            Name: KhoAI-IAM-BackendRoleArn
+
+    BackendInstanceProfileName:
+        Value: !Ref KhoAIBackendInstanceProfile
+        Export:
+            Name: KhoAI-IAM-InstanceProfileName
+
+    BackendInstanceProfileArn:
+        Value: !GetAtt KhoAIBackendInstanceProfile.Arn
+        Export:
+            Name: KhoAI-IAM-InstanceProfileArn
