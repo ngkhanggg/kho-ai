@@ -1,7 +1,9 @@
+import { Product } from "./types";
+
 const monkeImgURL =
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyA7WGJHEWlEHhpZe5sW5Alji9hrqIoPqZgyKdKaAsog&s=10";
 
-export const fakeData = [
+export const fakeProducts: Product[] = [
   {
     name: "Product Name",
     sku: "0123456789",

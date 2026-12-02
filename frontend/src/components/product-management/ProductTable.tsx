@@ -1,0 +1,69 @@
+import { Ellipsis } from "lucide-react";
+import type { Product } from "../../features/product-management/types";
+import ActiveChip from "./chips/ActiveChip";
+import InActiveChip from "./chips/InActiveChip";
+
+export default function ProductTable({ products }: { products: Product[] }) {
+  return (
+    <>
+      <table className="w-full table-fixed border border-separate border-spacing-0 rounded-xl overflow-hidden border-outline">
+        <thead>
+          <tr className="bg-surface-container-highest text-left">
+            <th className="p-4 w-[39%] text-on-surface-variant font-normal">
+              Product
+            </th>
+            <th className="p-4 w-[14%] text-on-surface-variant font-normal">
+              SKU
+            </th>
+            <th className="p-4 w-[14%] text-on-surface-variant font-normal">
+              Category
+            </th>
+            <th className="p-4 w-[14%] text-on-surface-variant font-normal">
+              Unit Price
+            </th>
+            <th className="p-4 w-[14%] text-on-surface-variant font-normal">
+              Product Status
+            </th>
+            <th className="p-4 w-[5%]"></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {products.map((product, i) => (
+            <tr
+              key={product.sku}
+              className={
+                i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"
+              }
+            >
+              <td className="p-2">
+                <div className="flex items-center gap-2">
+                  <img
+                    src={product.img}
+                    alt=""
+                    className="w-8 h-8 rounded-lg"
+                  />
+                  {product.name} {i + 1}
+                </div>
+              </td>
+              <td className="p-2">{product.sku}</td>
+              <td className="p-2">{product.cat}</td>
+              <td className="p-2">{product.price}</td>
+              <td className="p-2">
+                {product.status.trim().toLowerCase() === "active" ? (
+                  <ActiveChip />
+                ) : (
+                  <InActiveChip />
+                )}
+              </td>
+              <td className="p-2">
+                <Ellipsis />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      ;
+    </>
+  );
+}
