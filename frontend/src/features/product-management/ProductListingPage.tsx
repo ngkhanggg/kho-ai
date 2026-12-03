@@ -2,7 +2,7 @@ import { Funnel, Search } from "lucide-react";
 import { fakeData } from "./fakeData";
 import TablePagination, {
   usePagination,
-} from "../../components/layout/product-management/TablePagination";
+} from "../../components/TablePagination";
 import ActiveChip from "../../components/layout/product-management/chips/ActiveChip";
 import InActiveChip from "../../components/layout/product-management/chips/InActiveChip";
 

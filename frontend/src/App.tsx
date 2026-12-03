@@ -5,6 +5,8 @@ import SignInPage from "./features/auth/SignInPage";
 import SignUpPage from "./features/auth/SignUpPage";
 import PlaceholderPage from "./components/PlaceholderPage";
 import ProductListingPage from "./features/product-management/ProductListingPage";
+import InventoryLayout from "./features/inventory/InventoryLayout";
+import InventoryHistoryPage from "./features/inventory/InventoryHistoryPage";
 
 export default function App() {
   return (
@@ -31,8 +33,12 @@ export default function App() {
         ></Route>
         <Route
           path="/inventory"
-          element={<PlaceholderPage title="Inventory" />}
-        ></Route>
+          element={<InventoryLayout />}
+        >
+            <Route index element={<Navigate to="listing" replace />} />
+            {/* <Route path="listing" element={<InventoryListingPage />} /> */}
+            <Route path="history" element={<InventoryHistoryPage />} />
+        </Route>
         <Route
           path="/sales"
           element={<PlaceholderPage title="Sales" />}
