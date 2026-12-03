@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@layer components {
+  .inventory-selected {
+    @apply bg-primary text-white rounded-t-2xl;
+  }
+}
+
 @theme {
   /* Light Scheme */
   --color-white-text: #ffffff;
@@ -34,10 +40,10 @@
   --color-surface-container-highest: #f0dfd8;
 
   --color-safe: #546524;
-  --color-safe-container: #D7EB9B;
-  --color-on-safe-container: #3D4C0D;
+  --color-safe-container: #d7eb9b;
+  --color-on-safe-container: #3d4c0d;
 
-  --color-warning: #785A0B;
-  --color-warning-container: #FFDF9F;
-  --color-on-warning-container: #5B4300;
+  --color-warning: #785a0b;
+  --color-warning-container: #ffdf9f;
+  --color-on-warning-container: #5b4300;
 }

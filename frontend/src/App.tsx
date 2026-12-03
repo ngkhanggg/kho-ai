@@ -27,6 +27,8 @@ export default function App() {
           path="/recommendation"
           element={<PlaceholderPage title="Recommendations" />}
         ></Route>
+
+        {/* Product */}
         <Route
           path="/products"
           element={<ProductListingPage title="Products" />}
