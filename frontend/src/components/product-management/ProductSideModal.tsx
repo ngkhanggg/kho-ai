@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import type { Product } from "../../features/product-management/types";
 import ActiveChip from "./chips/ActiveChip";
 import InActiveChip from "./chips/InActiveChip";
+import DimmedCover from "../DimmedCover";
 
 type SideModalProps = {
   product: Product | null;
@@ -17,12 +18,7 @@ export default function ProductSideModal({
   return (
     <>
       {/* Dimmed cover */}
-      <div
-        onClick={onClose}
-        className={`fixed inset-0 z-40 bg-black/50 transition-opacity duration-300 ${
-          open ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
-      />
+      <DimmedCover open={open} onClick={onClose} />
 
       {/* Panel */}
       <aside

@@ -13,10 +13,10 @@ const monkeImgURL5 =
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSl8cobFIGjRcgH3taVSTc_Ri_OQxrrENQRVzU3UHYRQg&s=10";
 export const fakeProducts: Product[] = [
   {
-    name: "Product Name",
+    name: "Product Monkey",
     sku: "0123456789",
     cat: "sigma",
-    price: 6.7,
+    price: 6.7123,
     status: "active",
     img: monkeImgURL2,
   },
