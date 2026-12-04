@@ -77,35 +77,21 @@ implementation tasks. The Compose setup is for local development.
 
 ### Seed demo product and inventory data
 
-Start the local Compose stack with `docker compose up -d --build`. In the
-[API docs](http://localhost:8000/docs), use `POST /api/v1/auth/register` to
-create a local shop, or log in and call `GET /api/v1/auth/session` for an
-existing shop. Copy the `shop_id` from the response and use the same account
-when opening the frontend.
-
-Run the following from the repository root in Bash or Zsh. Replace
-`YOUR_LOCAL_SHOP_UUID` with that shop's ID. The example uses a fixed version
-of the Parquet dataset so the expected stock and history counts are repeatable.
+From the repository root, start the local stack with `docker compose up -d --build`.
+Once the API is running, create the demo account and seed its shop with one command.
 
 ```sh
-git fetch origin data-preparation
-khoai_seed_data=$(mktemp -d "$(dirname "$PWD")/khoai-seed-data.XXXXXX")
-git archive 4bc50542cab248cdb6d2242860b6de37bbca1b09 data/processed |
-  tar -x -C "$khoai_seed_data"
-
-docker compose run --rm --no-deps -T \
-  -v "$khoai_seed_data/data/processed:/seed-data:ro" \
-  backend sh -c 'python -m pip install pyarrow && python -m scripts.seed_demo_data "$@"' \
-  seed /seed-data YOUR_LOCAL_SHOP_UUID 0108775015 0108775044 --apply
+docker compose exec -T backend python -m scripts.seed_demo_data --apply
 ```
 
-Omit `--apply` to preview the batch. If you started the stack with a custom
-Compose project name, pass the same `-p` value to the seed command. Running the
-same batch again skips SKUs already present in the target shop.
+Sign in to the [local frontend](http://localhost:5173) with
+`demo@example.com` and `KhoAI-Demo-2026!`. This account is for local demos.
+Running the command again reuses the account and skips existing SKUs. To
+preview the included data, omit `--apply`.
 
-On a fresh shop, the sample creates two products with UUIDs, two stock records,
-and 49 historical adjustments. Look up the product IDs in
-`GET /api/v1/products`, then use them with the inventory endpoints.
+The demo shop has two products, two stock records, and 49 historical
+adjustments from the [sample dataset](https://github.com/ngkhanggg/kho-ai/tree/4bc50542cab248cdb6d2242860b6de37bbca1b09/data/processed).
+Look up the product IDs in `GET /api/v1/products` to use the inventory endpoints.
 
 | SKU | Product | Stock quantity | History rows |
 | --- | --- | ---: | ---: |
