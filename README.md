@@ -75,14 +75,67 @@ email uniqueness. Signup should create the shop and its Owner in one transaction
 and trim the email before saving it. Authentication and sessions are separate
 implementation tasks. The Compose setup is for local development.
 
+### Seed demo product and inventory data
+
+Start the local Compose stack with `docker compose up -d --build`. In the
+[API docs](http://localhost:8000/docs), use `POST /api/v1/auth/register` to
+create a local shop, or log in and call `GET /api/v1/auth/session` for an
+existing shop. Copy the `shop_id` from the response and use the same account
+when opening the frontend.
+
+Run the following from the repository root in Bash or Zsh. Replace
+`YOUR_LOCAL_SHOP_UUID` with that shop's ID. The example uses a fixed version
+of the Parquet dataset so the expected stock and history counts are repeatable.
+
+```sh
+git fetch origin data-preparation
+khoai_seed_data=$(mktemp -d "$(dirname "$PWD")/khoai-seed-data.XXXXXX")
+git archive 4bc50542cab248cdb6d2242860b6de37bbca1b09 data/processed |
+  tar -x -C "$khoai_seed_data"
+
+docker compose run --rm --no-deps -T \
+  -v "$khoai_seed_data/data/processed:/seed-data:ro" \
+  backend sh -c 'python -m pip install pyarrow && python -m scripts.seed_demo_data "$@"' \
+  seed /seed-data YOUR_LOCAL_SHOP_UUID 0108775015 0108775044 --apply
+```
+
+Omit `--apply` to preview the batch. If you started the stack with a custom
+Compose project name, pass the same `-p` value to the seed command. Running the
+same batch again skips SKUs already present in the target shop.
+
+On a fresh shop, the sample creates two products with UUIDs, two stock records,
+and 49 historical adjustments. Look up the product IDs in
+`GET /api/v1/products`, then use them with the inventory endpoints.
+
+| SKU | Product | Stock quantity | History rows |
+| --- | --- | ---: | ---: |
+| `0108775015` | Strap top | 17 | 27 |
+| `0108775044` | Strap top | 88 | 22 |
+
+`GET /api/v1/inventory/{product_id}` shows the stock snapshot.
+`GET /api/v1/inventory/{product_id}/adjustments` shows the imported history with
+`user_id: null`. New adjustments made through the app include the signed-in
+user's ID.
+
 ### Auth sessions
 
-Send `Authorization: Bearer <access_token>` with `GET /api/v1/auth/session` to
-check the current session and retrieve its user, shop, email, and expiry.
-`POST /api/v1/auth/logout` uses the same header and returns `204` after revoking
-that token. The frontend can then clear its local auth state. Other sessions for
-the same account remain active. A missing, invalid, or expired token returns
-`401`, as does using a revoked token to check a session.
+Call auth endpoints through the same origin as the frontend using relative `/api`
+URLs. Vite proxies these requests to FastAPI during local development.
+
+- `POST /api/v1/auth/login` sets a 30-minute `HttpOnly` session cookie and returns
+  `expires_in` and `message`. The browser stores and sends the cookie automatically.
+- On page load or reload, call `GET /api/v1/auth/session`. Use the returned user,
+  shop, email, and expiry on `200`, or show sign-in on `401`. Checking the session
+  does not extend its lifetime.
+- `POST /api/v1/auth/logout` returns `204`, revokes the current token in PostgreSQL,
+  and removes the session cookie. Other sessions for the same account stay active.
+
+Login and cookie-authenticated writes require a matching `Origin` header for CSRF
+protection. The browser sends it on these POST requests. Use HTTPS outside local
+development. A reverse proxy should preserve the public host and forward the
+public scheme to FastAPI through a trusted proxy configuration.
+
+Previously issued Bearer tokens remain usable until expiry or revocation.
 
 Session revocations are stored in PostgreSQL through the Compose migrations.
 Use `require_active_session` for new protected routes so they honor logout.
