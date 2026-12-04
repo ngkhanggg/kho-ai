@@ -12,7 +12,7 @@ import DeleteForm from "./forms/DeleteForm";
 
 const ITEM_PER_PAGE = 10;
 
-export default function ProductTable({ products }: { products: Product[] }) {
+export default function ProductTable({ products, onChanged }: { products: Product[]; onChanged: () => void; }) {
   // View Modal
   const [selected, setSelected] = useState<Product | null>(null);
   const [open, setOpen] = useState(false);
@@ -38,16 +38,6 @@ export default function ProductTable({ products }: { products: Product[] }) {
   const pageItems = products.slice(start, start + ITEM_PER_PAGE);
 
   function openProduct(product: Product) {
-    setSelected(product);
-    setOpen(true);
-  }
-
-  function editProduct(product: Product) {
-    setSelected(product);
-    setOpen(true);
-  }
-
-  function deleteProduct(product: Product) {
     setSelected(product);
     setOpen(true);
   }
@@ -82,7 +72,7 @@ export default function ProductTable({ products }: { products: Product[] }) {
         <tbody>
           {pageItems.map((product, i) => (
             <tr
-              key={i}
+              key={product.id}
               className={
                 i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"
               }
