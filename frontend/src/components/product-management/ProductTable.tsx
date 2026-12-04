@@ -1,28 +1,39 @@
-import { Ellipsis } from "lucide-react";
+import { Diff, Ellipsis } from "lucide-react";
 import type { Product } from "../../features/product-management/types";
 import ActiveChip from "./chips/ActiveChip";
 import InActiveChip from "./chips/InActiveChip";
 import { useLocation, useSearchParams } from "react-router-dom";
 import TablePagination from "./TablePagination";
 import ProductSideModal from "./ProductSideModal";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import InventorySideModal from "../inventory/InvetorySideModal";
+import EditProductForm from "./forms/EditProductForm";
+import DeleteForm from "./forms/DeleteForm";
 
 const ITEM_PER_PAGE = 10;
 
 export default function ProductTable({ products }: { products: Product[] }) {
+  // View Modal
   const [selected, setSelected] = useState<Product | null>(null);
   const [open, setOpen] = useState(false);
 
+  // Edit Modal
+  const [editing, setEditing] = useState<Product | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+
+  // Delete Modal
+  const [deleting, setDeleting] = useState<Product | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  // Location
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const currentPath = location.pathname;
-
   const isProduct = currentPath === "/products";
 
+  // Pagination
   const page = Number(searchParams.get("page")) || 1;
   const totalPages = Math.ceil(products.length / ITEM_PER_PAGE);
-
   const start = (page - 1) * ITEM_PER_PAGE;
   const pageItems = products.slice(start, start + ITEM_PER_PAGE);
 
@@ -31,9 +42,16 @@ export default function ProductTable({ products }: { products: Product[] }) {
     setOpen(true);
   }
 
-  useEffect(() => {
-    console.log(currentPath);
-  }, []);
+  function editProduct(product: Product) {
+    setSelected(product);
+    setOpen(true);
+  }
+
+  function deleteProduct(product: Product) {
+    setSelected(product);
+    setOpen(true);
+  }
+
   return (
     <>
       <table className="w-full table-fixed border border-separate border-spacing-0 rounded-xl overflow-hidden border-outline">
@@ -48,9 +66,12 @@ export default function ProductTable({ products }: { products: Product[] }) {
             <th className="p-4 w-[14%] text-on-surface-variant font-normal">
               Category
             </th>
-            <th className="p-4 w-[14%] text-on-surface-variant font-normal">
-              Unit Price
-            </th>
+            {!isProduct && <th className="p-4 w-[14%] text-on-surface-variant font-normal">
+              Stock Quantity
+            </th>}
+          {isProduct && <th className="p-4 w-[14%] text-on-surface-variant font-normal">
+            Unit Price
+          </th>}
             <th className="p-4 w-[14%] text-on-surface-variant font-normal">
               Product Status
             </th>
@@ -61,7 +82,7 @@ export default function ProductTable({ products }: { products: Product[] }) {
         <tbody>
           {pageItems.map((product, i) => (
             <tr
-              key={product.sku}
+              key={i}
               className={
                 i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"
               }
@@ -91,30 +112,57 @@ export default function ProductTable({ products }: { products: Product[] }) {
                   <InActiveChip />
                 )}
               </td>
-              <td className="p-2">
-                <Ellipsis />
-              </td>
+              {!isProduct && <div><button className="flex cursor-pointer mt-2 p-1 items-center gap-1 border-1 text-on-secondary-container bg-secondary-container rounded-xl"><Diff/> Adjust</button></div>}
+              {isProduct && <td className="p-2" onClick={(e) => e.stopPropagation()}>
+                <div className="relative w-8 h-8">
+                  <select
+                    className="absolute inset-0 w-full h-full appearance-none opacity-0 cursor-pointer"
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value === "edit") {
+                        setEditing(product);
+                        setEditOpen(true);
+                      }
+                      // To do
+                      if (e.target.value === "archive") {
+                        setDeleting(product);
+                        setDeleteOpen(true);
+                      }
+                    }}
+                  >
+                    <option value="" disabled hidden></option>
+                    <option value="edit" >Edit</option>
+                    <option value="archive">Archive</option>
+                  </select>
+
+                  <Ellipsis className="pointer-events-none" />
+                </div>
+              </td>}
             </tr>
           ))}
         </tbody>
       </table>
+
       <TablePagination page={page} totalPages={totalPages} />
+      
+      {isProduct == true ? 
+        <ProductSideModal product={selected} open={open} onClose={() => setOpen(false)} /> 
+        : 
+        <InventorySideModal product={selected}open={open} onClose={() => setOpen(false)} />}
 
-      {isProduct && (
-        <ProductSideModal
-          product={selected}
-          open={open}
-          onClose={() => setOpen(false)}
-        />
-      )}
+      <EditProductForm
+        key={editing?.sku}
+        product={editing}
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+      />
 
-      {!isProduct && (
-        <InventorySideModal
-          product={selected}
-          open={open}
-          onClose={() => setOpen(false)}
-        />
-      )}
-    </>
+      <DeleteForm
+        key={deleting?.sku}
+        product={deleting}
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+      />
+      </>
   );
 }
