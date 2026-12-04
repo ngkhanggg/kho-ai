@@ -2,15 +2,10 @@ import { ReactNode } from "react";
 import {
   InventoryListingRow,
   StockStatus,
-} from "./mockData";
-import { InventoryHistoryRow } from "./api/inventoryHistoryApi";
+} from "../types/listingTypes";
+import { InventoryHistoryRow } from "../types/historyTypes";
 import { Diff } from "lucide-react";
-
-export type Column<T> = {
-  header: string;
-  render: (row: T) => ReactNode;
-  className?: string
-};
+import { Column } from "../../../components/DataTable";
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", {

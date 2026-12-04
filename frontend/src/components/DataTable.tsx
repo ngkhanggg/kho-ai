@@ -1,4 +1,10 @@
-import type { Column } from "../features/inventory/tableColumns";
+import { ReactNode } from "react";
+
+export type Column<T> = {
+  header: string;
+  render: (row: T) => ReactNode;
+  className?: string
+};
 
 // Function getRowKey helps in inventory history table when both sku and productId are duplicates acorss transactions
 type DataTableProps<T> = {

@@ -1,12 +1,12 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
 import AuthLayout from "./features/auth/AuthLayout";
-import SignInPage from "./features/auth/SignInPage";
-import SignUpPage from "./features/auth/SignUpPage";
+import SignInPage from "./features/auth/components/SignInPage";
+import SignUpPage from "./features/auth/components/SignUpPage";
 import PlaceholderPage from "./components/PlaceholderPage";
-import ProductListingPage from "./features/product-management/ProductListingPage";
+import ProductListingPage from "./features/product/components/ProductListingPage";
 import InventoryLayout from "./features/inventory/InventoryLayout";
-import InventoryHistoryPage from "./features/inventory/InventoryHistoryPage";
+import InventoryHistoryPage from "./features/inventory/components/InventoryHistoryPage";
 
 export default function App() {
   return (

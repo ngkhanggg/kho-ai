@@ -1,6 +1,6 @@
 import { Archive } from "lucide-react";
-import { Product } from "../../../features/product-management/types"
-import DimmedCover from "../../DimmedCover";
+import { Product } from "../../types/types"
+import DimmedCover from "../../../../components/DimmedCover";
 
 type DeleteFormProps = {
     product: Product | null;

@@ -1,12 +1,12 @@
 import { Diff, Ellipsis } from "lucide-react";
-import type { Product } from "../../features/product-management/types";
+import type { Product } from "../types/types";
 import ActiveChip from "./chips/ActiveChip";
 import InActiveChip from "./chips/InActiveChip";
 import { useLocation, useSearchParams } from "react-router-dom";
 import TablePagination from "./TablePagination";
 import ProductSideModal from "./ProductSideModal";
 import { useState } from "react";
-import InventorySideModal from "../inventory/InvetorySideModal";
+import InventorySideModal from "../../inventory/components/InvetorySideModal";
 import EditProductForm from "./forms/EditProductForm";
 import DeleteForm from "./forms/DeleteForm";
 

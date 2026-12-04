@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom"
 import PageHeading from "../../components/PageHeading"
-import { inventoryTabs } from "./inventoryTabs"
+import { inventoryTabs } from "./components/inventoryTabs"
 import TabBar from "../../components/TabBarLink"
 
 export default function InventoryLayout() {

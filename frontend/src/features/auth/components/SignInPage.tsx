@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { login } from "./authApi";
-import { validateLogin } from "./validation";
+import { login } from "../api/authApi";
+import { validateLogin } from "../services/validation";
 
 export default function SignInPage() {
   const navigate = useNavigate();

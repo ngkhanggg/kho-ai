@@ -1,29 +1,16 @@
 import { toApiError } from "../../../lib/apiErrors";
-import type { HistoryFilters } from "../historyFilters";
+import { HistoryFilters } from "../types/historyTypes";
+import { AdjustmentType, InventoryHistoryRow } from "../types/historyTypes";
 import { gMVNImageUrl } from "../mockData";
 
 
 // Mapping transaction/adjustment type
-export type AdjustmentType = "increase" | "decrease" | "set";
 
 export const typeOptions: { value: AdjustmentType; label: string }[] = [
   { value: "increase", label: "Stock In" },
   { value: "decrease", label: "Stock Out" },
   { value: "set", label: "Stock Correction" },
 ];
-
-export type InventoryHistoryRow = {
-  id: string;
-  productId: string;
-  productName: string;
-  imageUrl: string;
-  sku: string;
-  type: AdjustmentType;
-  previous: number;
-  changed: number;
-  current: number;
-  dateTime: string;
-};
 
 type AdjustmentApi = {
   adjustment_id: string;

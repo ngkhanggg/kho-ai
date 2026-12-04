@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
-import type { Product } from "../../features/product-management/types";
+import type { Product } from "../types/types";
 import ActiveChip from "./chips/ActiveChip";
 import InActiveChip from "./chips/InActiveChip";
-import DimmedCover from "../DimmedCover";
+import DimmedCover from "../../../components/DimmedCover";
 
 type SideModalProps = {
   product: Product | null;

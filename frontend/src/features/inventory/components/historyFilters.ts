@@ -1,12 +1,8 @@
-import { InventoryHistoryRow } from "./api/inventoryHistoryApi";
-import { AdjustmentType } from "./api/inventoryHistoryApi";
+import { InventoryHistoryRow } from "../types/historyTypes";
+import { AdjustmentType } from "../types/historyTypes";
+import { HistoryFilters } from "../types/historyTypes";
 
-export type HistoryFilters = {
-  search: string;
-  type: AdjustmentType | "";
-  from: string;
-  to: string;
-};
+
 export const emptyHistoryFilters: HistoryFilters = {
   search: "",
   type: "",

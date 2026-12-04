@@ -1,13 +1,15 @@
-import DataTable from "../../components/DataTable";
-import { SelectFilter, DateFilter, SearchBar } from "../../components/FilterBar";
+import DataTable from "../../../components/DataTable";
+import { SelectFilter, DateFilter, SearchBar } from "../../../components/FilterBar";
 import { historyColumns } from "./tableColumns";
-import { useInventoryHistory } from "./hooks/useInventoryHistory";
-import { emptyHistoryFilters, HistoryFilters } from "./historyFilters";
+import { useInventoryHistory } from "../hooks/useInventoryHistory";
+import { emptyHistoryFilters } from "./historyFilters";
+import { HistoryFilters } from "../types/historyTypes";
 import { useState } from "react";
-import usePageParam from "./hooks/usePageParams";
+import usePageParam from "../hooks/usePageParams";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { AdjustmentType, typeOptions } from "./api/inventoryHistoryApi";
-import EmptyPage from "../../components/EmptyPage";
+import { typeOptions } from "../api/inventoryHistoryApi";
+import { AdjustmentType } from "../types/historyTypes";
+import EmptyPage from "../../../components/EmptyPage";
 import { PackageOpen } from "lucide-react";
 
 

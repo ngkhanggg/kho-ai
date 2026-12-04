@@ -1,10 +1,10 @@
 import { Plus } from "lucide-react";
-import { fakeProducts } from "./fakeProducts";
-import ProductTable from "../../components/product-management/ProductTable";
-import TableControl from "../../components/product-management/TableControl";
-import TablePagination from "../../components/product-management/TablePagination";
+import { fakeProducts } from "../services/fakeProducts";
+import ProductTable from "./ProductTable";
+import TableControl from "./TableControl";
+import TablePagination from "./TablePagination";
 import { useState } from "react";
-import AddProductForm from "../../components/product-management/forms/AddProductForm";
+import AddProductForm from "./forms/AddProductForm";
 
 export default function ProductListingPage({ title }: { title: string }) {
   const [open, setOpen] = useState(false);

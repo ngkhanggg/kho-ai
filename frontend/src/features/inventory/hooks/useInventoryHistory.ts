@@ -1,7 +1,8 @@
 // Data hook
-import { HistoryFilters } from "../historyFilters";
+import { HistoryFilters } from "../types/historyTypes";
 import { errorMessage } from "../../../lib/apiErrors";
-import { InventoryHistoryRow, fetchInventoryHistory, toHistoryRow } from "../api/inventoryHistoryApi";
+import { fetchInventoryHistory, toHistoryRow } from "../api/inventoryHistoryApi";
+import { InventoryHistoryRow } from "../types/historyTypes";
 import { useState, useEffect } from "react";
 
 export function useInventoryHistory(filters: HistoryFilters, page: number, pageSize = 10) {

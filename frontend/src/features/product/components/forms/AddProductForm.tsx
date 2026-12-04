@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import DimmedCover from "../../DimmedCover";
-import { Product } from "../../../features/product-management/types";
+import DimmedCover from "../../../../components/DimmedCover";
 
-type EditProductFormProps = {
-  product: Product | null;
+type AddProductFormProps = {
   open: boolean;
   onClose: () => void;
 };
@@ -13,7 +11,7 @@ const MAX_DESC = 255;
 const inputClass =
   "bg-surface-container-highest text-on-surface rounded-xl p-4 w-full";
 
-export default function EditProductForm({ product, open, onClose }: EditProductFormProps) {
+export default function AddProductForm({ open, onClose }: AddProductFormProps) {
   const [description, setDescription] = useState("");
 
   return (
@@ -28,21 +26,21 @@ export default function EditProductForm({ product, open, onClose }: EditProductF
         }`}
       >
         <form className="flex flex-col gap-4">
-          <h1 className="font-bold text-2xl">Edit Product</h1>
+          <h1 className="font-bold text-2xl">Add Product</h1>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="pName">Product Name*</label>
-            <input id="pName" className={inputClass} type="text" defaultValue={product?.name} />
+            <input id="pName" className={inputClass} type="text" placeholder="Innovative Gadget Pro" />
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="pSku">SKU (read-only)</label>
-            <input disabled id="pSku" className={inputClass} type="text" defaultValue={product?.sku} />
+            <label htmlFor="pSku">SKU*</label>
+            <input id="pSku" className={inputClass} type="text" placeholder="SKU-001" />
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="pPrice">Unit Price*</label>
-            <input id="pPrice" className={inputClass} type="text" defaultValue={product?.price} />
+            <input id="pPrice" className={inputClass} type="text" placeholder="67,000" />
           </div>
 
           {/* Category with dropdown icon */}
@@ -57,6 +55,7 @@ export default function EditProductForm({ product, open, onClose }: EditProductF
                 <option value="" disabled>Select a category</option>
                 <option>Sleek Accessory Kit</option>
               </select>
+              
               <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
             </div>
           </div>
@@ -71,6 +70,7 @@ export default function EditProductForm({ product, open, onClose }: EditProductF
                 maxLength={MAX_DESC}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
+                placeholder="Demo description"
               />
               <span className="absolute bottom-2 right-4 text-xs text-on-surface-variant">
                 {description.length}/{MAX_DESC}

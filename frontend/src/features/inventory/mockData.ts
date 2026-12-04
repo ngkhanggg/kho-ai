@@ -1,20 +1,12 @@
-import { InventoryHistoryRow } from "./api/inventoryHistoryApi";
+import { InventoryHistoryRow } from "./types/historyTypes";
+import {
+  InventoryListingRow,
+  StockStatus,
+} from "./types/listingTypes";
 
 // ---------- Inventory Listing ----------
 
 export const gMVNImageUrl = "https://cdn.hstatic.net/products/200001113747/artwork-3_1c58cabdfda84aa5aa9f99147b92a360_e66ce45a86484b17ab844e376994a043_master.jpg";
-
-export type StockStatus = "Normal" | "Low";
-
-export type InventoryListingRow = {
-  productId: number;
-  productName: string;
-  imageUrl: string;
-  sku: string;
-  category: string;
-  stockQuantity: number;
-  stockStatus: StockStatus;
-};
 
 export const inventoryListingData: InventoryListingRow[] = [
   { productId: 1,  productName: "Arabica Coffee Beans 1kg",  imageUrl: gMVNImageUrl,  sku: "8930001001", category: "Beverages",     stockQuantity: 67,  stockStatus: "Normal" },
@@ -32,10 +24,6 @@ export const inventoryListingData: InventoryListingRow[] = [
 ];
 
 // ---------- Inventory History ----------
-
-export type TransactionType = "Stock In" | "Stock Out" | "Stock Correction";
-
-
 
 export const inventoryHistoryData: InventoryHistoryRow[] = [
   { id: "c2ed408c-ad56-5f82-8cef-973ec6ac887a", productId: "be62497b-009a-5189-9e1b-61a577a24392", productName: "Arabica Coffee Beans 1kg", imageUrl: gMVNImageUrl, sku: "8930001001", type: "increase", previous: 47, changed: 20, current: 67, dateTime: "2026-11-30T09:15:00" },

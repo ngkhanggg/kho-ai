@@ -4,7 +4,7 @@ import type {
   RegisterPayload,
   RegisterResponse,
   SessionResponse,
-} from "./types";
+} from "../types/types";
 
 const API_URL = "/api/v1";
 const TOKEN_KEY = "access_token";
