@@ -8,25 +8,32 @@ import ProductSideModal from "./ProductSideModal";
 import { useState } from "react";
 import InventorySideModal from "../inventory/InvetorySideModal";
 import EditProductForm from "./forms/EditProductForm";
+import DeleteForm from "./forms/DeleteForm";
 
 const ITEM_PER_PAGE = 10;
 
 export default function ProductTable({ products }: { products: Product[] }) {
+  // View Modal
   const [selected, setSelected] = useState<Product | null>(null);
   const [open, setOpen] = useState(false);
 
+  // Edit Modal
   const [editing, setEditing] = useState<Product | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
+  // Delete Modal
+  const [deleting, setDeleting] = useState<Product | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  // Location
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const currentPath = location.pathname;
-
   const isProduct = currentPath === "/products";
 
+  // Pagination
   const page = Number(searchParams.get("page")) || 1;
   const totalPages = Math.ceil(products.length / ITEM_PER_PAGE);
-
   const start = (page - 1) * ITEM_PER_PAGE;
   const pageItems = products.slice(start, start + ITEM_PER_PAGE);
 
@@ -35,6 +42,15 @@ export default function ProductTable({ products }: { products: Product[] }) {
     setOpen(true);
   }
 
+  function editProduct(product: Product) {
+    setSelected(product);
+    setOpen(true);
+  }
+
+  function deleteProduct(product: Product) {
+    setSelected(product);
+    setOpen(true);
+  }
 
   return (
     <>
@@ -108,7 +124,10 @@ export default function ProductTable({ products }: { products: Product[] }) {
                         setEditOpen(true);
                       }
                       // To do
-                      if (e.target.value === "archive") console.log("archive", product.sku);
+                      if (e.target.value === "archive") {
+                        setDeleting(product);
+                        setDeleteOpen(true);
+                      }
                     }}
                   >
                     <option value="" disabled hidden></option>
@@ -136,6 +155,13 @@ export default function ProductTable({ products }: { products: Product[] }) {
         product={editing}
         open={editOpen}
         onClose={() => setEditOpen(false)}
+      />
+
+      <DeleteForm
+        key={deleting?.sku}
+        product={deleting}
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
       />
       </>
   );
