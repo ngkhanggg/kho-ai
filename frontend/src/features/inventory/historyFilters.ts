@@ -1,8 +1,9 @@
-import type { InventoryHistoryRow } from "./mockData";
+import { InventoryHistoryRow } from "./api/inventoryHistoryApi";
+import { AdjustmentType } from "./api/inventoryHistoryApi";
 
 export type HistoryFilters = {
   search: string;
-  type: string;
+  type: AdjustmentType | "";
   from: string;
   to: string;
 };

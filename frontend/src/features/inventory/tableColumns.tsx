@@ -1,9 +1,9 @@
 import { ReactNode } from "react";
 import {
-  InventoryHistoryRow,
   InventoryListingRow,
   StockStatus,
 } from "./mockData";
+import { InventoryHistoryRow } from "./api/inventoryHistoryApi";
 import { Diff } from "lucide-react";
 
 export type Column<T> = {

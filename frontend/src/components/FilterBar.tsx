@@ -12,10 +12,10 @@ type FilterShellProps = {
   onClick?: (e: MouseEvent<HTMLLabelElement>) => void;
 };
 
-type FilterProps = {
+type FilterProps<T extends string = string> = {
   label: string;
-  value: string;
-  onChange: (v: string) => void;
+  value: T | "";
+  onChange: (v: T | "") => void;
 };
 
 function FilterShell({ icon, children, onClick }: FilterShellProps) {
@@ -47,33 +47,36 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
   );
 }
 
-export function SelectFilter({
+type Option<T extends string> = { value: T; label: string };
+
+export function SelectFilter<T extends string>({
   label,
   options,
   value,
   onChange,
-}: FilterProps & { options: string[] }) {
+}: FilterProps & { options: Option<T>[] }) {
+  const selectedLabel = options.find((o) => o.value === value)?.label ?? "All";
   return (
     <FilterShell icon={<Filter size={24} />}>
       <span>{label}</span>
-      <span className="flex-1">{value || "All"}</span>
+      <span className="flex-1">{selectedLabel || "All"}</span>
       <ChevronDown size={20} />
       <select
         aria-label={label}
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => onChange(e.target.value as T | "")}
       >
         <option value="" className="text-sm bg-surface text-on-surface">
           All
         </option>
         {options.map((o) => (
           <option
-            key={o}
-            value={o}
+            key={o.value}
+            value={o.value}
             className="text-sm bg-surface text-on-surface"
           >
-            {o}
+            {o.label}
           </option>
         ))}
       </select>
