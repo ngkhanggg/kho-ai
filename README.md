@@ -103,6 +103,29 @@ Look up the product IDs in `GET /api/v1/products` to use the inventory endpoints
 `user_id: null`. New adjustments made through the app include the signed-in
 user's ID.
 
+### Inventory transactions
+
+A successful stock adjustment updates `inventory_items.stock_quantity` and
+inserts one row into `inventory_adjustments` in the same database transaction.
+An adjustment that would make stock negative is rejected before either change
+is saved. Later adjustments add new rows and preserve earlier entries.
+
+| Field | Meaning |
+| --- | --- |
+| `adjustment_id` | Unique ID of the history entry. |
+| `product_id` | Identifies the stock record in `inventory_items`. |
+| `shop_id` | Identifies the shop that owns the adjustment. |
+| `user_id` | Identifies the user who made the adjustment. It can be null for imported history. |
+| `adjustment_type` | `increase` adds units, `decrease` removes units, and `set` replaces the current quantity with the submitted quantity. |
+| `previous_quantity` | Stock quantity before the adjustment. |
+| `new_quantity` | Stock quantity after the adjustment. |
+| `quantity_change` | Signed difference calculated as `new_quantity - previous_quantity`. |
+| `reason` | Explanation recorded for the adjustment. |
+| `created_at` | Timestamp when the adjustment was recorded. |
+
+For example, correcting stock from 12 to 8 records a `set` adjustment with
+`previous_quantity = 12`, `new_quantity = 8`, and `quantity_change = -4`.
+
 ### Auth sessions
 
 Call auth endpoints through the same origin as the frontend using relative `/api`
