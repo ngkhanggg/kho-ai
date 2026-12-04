@@ -49,14 +49,31 @@ Install Docker with Compose. For first-time setup, run these commands from the
 repository root to create `.env`, generate a local JWT signing secret, and
 start the stack.
 
+On macOS (Bash or Zsh):
+
 ```sh
 cp .env.example .env
 printf '\nJWT_SECRET_KEY=%s\n' "$(openssl rand -hex 32)" >> .env
 docker compose up --build
 ```
 
-If you already have a local `.env`, add the JWT secret using the `printf`
-command only if `JWT_SECRET_KEY` is missing. Reuse the same `.env` on later runs.
+On Windows (PowerShell with Docker Desktop running Linux containers):
+
+```powershell
+Copy-Item .env.example .env
+$khoaiJwtBytes = New-Object byte[] 32
+$khoaiRng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$khoaiRng.GetBytes($khoaiJwtBytes)
+$khoaiRng.Dispose()
+$khoaiJwtSecret = ([BitConverter]::ToString($khoaiJwtBytes)).Replace('-', '').ToLowerInvariant()
+Add-Content .env "`nJWT_SECRET_KEY=$khoaiJwtSecret" -Encoding ascii
+docker compose up --build
+```
+
+Reuse an existing `.env` on later runs. If it is missing `JWT_SECRET_KEY`,
+run the secret-generation lines for your shell.
+
+These URLs use the default host ports.
 
 - Frontend: <http://localhost:5173>
 - API docs: <http://localhost:8000/docs>
@@ -64,34 +81,51 @@ command only if `JWT_SECRET_KEY` is missing. Reuse the same `.env` on later runs
 
 Compose starts PostgreSQL, applies the Alembic migration, and then starts the API.
 Run `docker compose down` to stop the stack while keeping local database data.
-If ports are busy, set `FRONTEND_PORT` or `BACKEND_PORT` in `.env`.
+To run a second checkout alongside the default stack, set `POSTGRES_PORT=15433`,
+`BACKEND_PORT=8001`, and `FRONTEND_PORT=5174` in its `.env` before starting Compose.
+Use the configured host ports in your browser and PostgreSQL client.
+
+To connect from a PostgreSQL client such as a VS Code extension, use host
+`127.0.0.1`, port `15432` (or `POSTGRES_PORT` in `.env`), database `khoai`,
+user `khoai`, and the value of `POSTGRES_PASSWORD` in `.env`.
 
 `frontend/` is the React, TypeScript, Vite and Tailwind application.
 `backend/app/` holds the FastAPI entry point and SQLAlchemy models.
 `backend/migrations/` holds the PostgreSQL schema migrations.
 
-The initial schema allows one Owner account per shop and enforces case-insensitive
-email uniqueness. Signup should create the shop and its Owner in one transaction
-and trim the email before saving it. Authentication and sessions are separate
-implementation tasks. The Compose setup is for local development.
+The schema allows one Owner account per shop and enforces case-insensitive email
+uniqueness. Registration creates the shop and its Owner in one transaction.
+See [Auth sessions](#auth-sessions) for login and session behavior.
 
 ### Seed demo product and inventory data
 
-From the repository root, start the local stack with `docker compose up -d --build`.
-Once the API is running, create the demo account and seed its shop with one command.
+With the local stack running, open a terminal in the repository root. The
+same command works in macOS Terminal and Windows PowerShell.
 
 ```sh
-docker compose exec -T backend python -m scripts.seed_demo_data --apply
+docker compose exec backend python -m scripts.seed_demo_data
 ```
 
-Sign in to the [local frontend](http://localhost:5173) with
-`demo@example.com` and `KhoAI-Demo-2026!`. This account is for local demos.
-Running the command again reuses the account and skips existing SKUs. To
-preview the included data, omit `--apply`.
+Choose an option:
 
-The demo shop has two products, two stock records, and 49 historical
-adjustments from the [sample dataset](https://github.com/ngkhanggg/kho-ai/tree/4bc50542cab248cdb6d2242860b6de37bbca1b09/data/processed).
-Look up the product IDs in `GET /api/v1/products` to use the inventory endpoints.
+1. **Import selected SKUs.** Enter space-separated SKUs or press Enter to use
+   the two samples below.
+2. **Import all data.** Load the full Parquet dataset, including 104,547
+   products and 887,893 inventory history rows. This can take a few minutes.
+3. **Clear demo data.** Type `CLEAR` to delete all products, stock, and history
+   in the demo shop, including manual edits. The demo account and shop remain
+   available.
+
+Both import options read `products.parquet`, `inventory.parquet`, and
+`inventory_transactions.parquet` directly from the repository's `data/processed/`
+folder, which Compose mounts read-only. The importer creates the demo account
+and shop as needed, validates them, and skips SKUs already in that shop. Sign
+in to the frontend with `demo@example.com` and `KhoAI-Demo-2026!`.
+
+To seed the two samples without a prompt, run
+`docker compose exec -T backend python -m scripts.seed_demo_data --apply`.
+After the command reports the number of imported rows, query `public.products` in
+the PostgreSQL client. The `shop_id` printed by the command identifies the demo shop.
 
 | SKU | Product | Stock quantity | History rows |
 | --- | --- | ---: | ---: |
