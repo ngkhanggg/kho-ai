@@ -9,6 +9,7 @@ import { useState } from "react";
 import InventorySideModal from "../../inventory/components/InvetorySideModal";
 import EditProductForm from "./forms/EditProductForm";
 import DeleteForm from "./forms/DeleteForm";
+import { productsApi } from "../products";
 
 const ITEM_PER_PAGE = 10;
 
@@ -88,7 +89,7 @@ export default function ProductTable({ products, onChanged, onAdjust }: { produc
                     className="cursor-pointer"
                     onClick={() => openProduct(product)}
                   >
-                    {product.name} {i + 1}{" "}
+                    {product.name}
                   </span>
                 </div>
               </td>
@@ -142,7 +143,7 @@ export default function ProductTable({ products, onChanged, onAdjust }: { produc
         </tbody>
       </table>
 
-      <TablePagination page={page} totalPages={totalPages} />
+      {/* <TablePagination page={page} totalPages={totalPages} /> */}
       
       {isProduct == true ? 
         <ProductSideModal product={selected} open={open} onClose={() => setOpen(false)} /> 
@@ -150,17 +151,31 @@ export default function ProductTable({ products, onChanged, onAdjust }: { produc
         <InventorySideModal product={selected} open={open} onClose={() => setOpen(false)} />}
 
       <EditProductForm
-        key={editing?.sku}
+        key={editing?.id}
         product={editing}
         open={editOpen}
         onClose={() => setEditOpen(false)}
+        onSaved={() => {
+          setEditOpen(false);
+          onChanged?.();
+        }}
       />
 
       <DeleteForm
-        key={deleting?.sku}
+        key={deleting?.id}
         product={deleting}
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
+        onConfirm={async () => {
+          if (!deleting) return;
+          try {
+            await productsApi.deactivate(deleting.id);
+            setDeleteOpen(false);
+            onChanged?.();
+          } catch (e) {
+            alert((e as Error).message);
+          }
+        }}
       />
       </>
   );

@@ -5,10 +5,11 @@ import DimmedCover from "../../../../components/DimmedCover";
 type DeleteFormProps = {
     product: Product | null;
     open: boolean
-    onClose: () => void;   
+    onClose: () => void;
+    onConfirm: () => void;
 }
 
-export default function DeleteForm({product, open, onClose}: DeleteFormProps) {
+export default function DeleteForm({product, open, onClose, onConfirm}: DeleteFormProps) {
     return(
         <>
             <DimmedCover open={open} onClick={onClose} />
@@ -24,8 +25,12 @@ export default function DeleteForm({product, open, onClose}: DeleteFormProps) {
                 <h1 className="text-xl">Deactivate <span className="text-primary">{product?.name}</span>?</h1>
                 <div>Deactivating this product will turn the product status into <b>inactive.</b></div>
                 <div className="flex gap-4">
-                    <button className="border-1 p-4 rounded-xl">Cancel</button>
-                    <button className="bg-error text-white p-4 rounded-xl">Confirm</button>
+                    <button type="button" onClick={onClose} className="border-1 p-4 rounded-xl">
+                        Cancel
+                    </button>
+                    <button type="button" onClick={onConfirm} className="bg-error text-white p-4 rounded-xl">
+                        Confirm
+                    </button>
                 </div>
             </div>
         </>

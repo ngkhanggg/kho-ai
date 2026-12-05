@@ -10,7 +10,7 @@ export type ApiProduct = {
   product_category: string;
   description: string | null;
   unit_price: number | string;
-  is_active: boolean;
+  status: string;
 };
 
 export function toProduct(p: ApiProduct): Product {
@@ -21,7 +21,7 @@ export function toProduct(p: ApiProduct): Product {
     cat: p.product_category,
     price: Number(p.unit_price),
     description: p.description ?? "",
-    status: p.is_active ? "active" : "inactive",
+    status: p.status,
     img: "",
   };
 }

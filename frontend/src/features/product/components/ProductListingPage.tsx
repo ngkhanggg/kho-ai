@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import AddProductForm from "./forms/AddProductForm";
 import type { Product } from "../types/types";
 import { productsApi, toProduct } from "../products";
-import { fakeProducts } from "../services/fakeProducts";
 
 
 export default function ProductListingPage({ title }: { title: string }) {
@@ -17,7 +16,7 @@ export default function ProductListingPage({ title }: { title: string }) {
   async function reload() {
     try {
       const data = await productsApi.list();
-      // console.log(data);
+      console.log(data);
       setProducts(data.map(toProduct));
       setError("");
     } catch (e) {
@@ -53,16 +52,16 @@ export default function ProductListingPage({ title }: { title: string }) {
         {loading ? (
           <p>Loading...</p>
         ) : (
-          <ProductTable products={fakeProducts} onChanged={reload} />
+          <ProductTable products={products} onChanged={reload} />
         )}
 
         <AddProductForm
-            open={open}
-            onClose={() => setOpen(false)}
-            // onSaved={() => {
-            //   setOpen(false);
-            //   reload();
-            // }}
+          open={open}
+          onClose={() => setOpen(false)}
+          onSaved={() => {
+            setOpen(false);
+            reload();
+          }}
         />
       </div>
     </>

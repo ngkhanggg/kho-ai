@@ -2,19 +2,45 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import DimmedCover from "../../../../components/DimmedCover";
 import { Product } from "../../types/types";
+import { productsApi } from "../../products";
 
 type EditProductFormProps = {
   product: Product | null;
   open: boolean;
   onClose: () => void;
+  onSaved?: () => void;
 };
 
 const MAX_DESC = 255;
 const inputClass =
   "bg-surface-container-highest text-on-surface rounded-xl p-4 w-full";
 
-export default function EditProductForm({ product, open, onClose }: EditProductFormProps) {
+export default function EditProductForm({ product, open, onClose, onSaved }: EditProductFormProps) {
   const [description, setDescription] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!product) return;
+
+    const f = new FormData(e.currentTarget);
+    setSaving(true);
+    try {
+      await productsApi.update(product.id, {
+        product_name: f.get("product_name") as string,
+        unit_price: Number(f.get("unit_price")),
+        product_category: f.get("product_category") as string,
+        description: (f.get("description") as string) || null,
+      });
+      setError("");
+      onSaved?.();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <>
@@ -49,13 +75,11 @@ export default function EditProductForm({ product, open, onClose }: EditProductF
           <div className="flex flex-col gap-2">
             <label htmlFor="pCategory">Category*</label>
             <div className="relative">
-              <select
-                id="pCategory"
+              <select id="pCategory" name="product_category" required
                 className={`${inputClass} appearance-none pr-12`}
-                defaultValue=""
-              >
-                <option value="" disabled>Select a category</option>
-                <option>Sleek Accessory Kit</option>
+                defaultValue={product?.cat}>
+                {product?.cat && <option value={product.cat}>{product.cat}</option>}
+                <option value="Sleek Accessory Kit">Sleek Accessory Kit</option>
               </select>
               <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
             </div>
@@ -78,10 +102,14 @@ export default function EditProductForm({ product, open, onClose }: EditProductF
             </div>
           </div>
 
+          {error && <p className="text-red-600">{error}</p>}
+
           {/* Buttons, bottom right */}
           <div className="flex justify-end gap-2">
             <button className="p-4 border-1 rounded-xl" type="button" onClick={onClose}>Cancel</button>
-            <button className="p-4 px-8 border-1 bg-primary text-white rounded-xl" type="submit">Save</button>
+            <button disabled={saving} className="p-4 px-8 border-1 bg-primary text-white rounded-xl" type="submit">
+              {saving ? "Saving..." : "Save"}
+            </button>
           </div>
         </form>
       </div>
