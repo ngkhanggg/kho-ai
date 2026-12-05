@@ -3,13 +3,13 @@ import type { Product } from "../types/types";
 import ActiveChip from "./chips/ActiveChip";
 import InActiveChip from "./chips/InActiveChip";
 import { useLocation, useSearchParams } from "react-router-dom";
-import TablePagination from "./TablePagination";
 import ProductSideModal from "./ProductSideModal";
 import { useState } from "react";
 import InventorySideModal from "../../inventory/components/InvetorySideModal";
 import EditProductForm from "./forms/EditProductForm";
 import DeleteForm from "./forms/DeleteForm";
 import { productsApi } from "../products";
+import Pagination from "../../../components/pagination/Pagination";
 
 const ITEM_PER_PAGE = 10;
 
@@ -27,16 +27,26 @@ export default function ProductTable({ products, onChanged, onAdjust }: { produc
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   // Location
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const currentPath = location.pathname;
   const isProduct = currentPath === "/products";
 
   // Pagination
-  const page = Number(searchParams.get("page")) || 1;
-  const totalPages = Math.ceil(products.length / ITEM_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(products.length / ITEM_PER_PAGE));
+  const page = Math.min(
+    Math.max(1, Number(searchParams.get("page")) || 1),
+    totalPages
+  );
   const start = (page - 1) * ITEM_PER_PAGE;
   const pageItems = products.slice(start, start + ITEM_PER_PAGE);
+
+  function changePage(p: number) {
+  setSearchParams((prev) => {
+    prev.set("page", String(p));
+    return prev;
+  });
+}
 
   function openProduct(product: Product) {
     setSelected(product);
@@ -143,7 +153,7 @@ export default function ProductTable({ products, onChanged, onAdjust }: { produc
         </tbody>
       </table>
 
-      {/* <TablePagination page={page} totalPages={totalPages} /> */}
+      <Pagination page={page} totalPages={totalPages} onPageChange={changePage} />
       
       {isProduct == true ? 
         <ProductSideModal product={selected} open={open} onClose={() => setOpen(false)} /> 

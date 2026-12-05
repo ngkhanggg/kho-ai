@@ -55,7 +55,7 @@ export default function ProductSideModal({
 
               <div>Status</div>
               <div className="col-span-2">
-                {product.status === "active" ? (
+                {product.status.trim().toLowerCase() === "active" ? (
                   <ActiveChip />
                 ) : (
                   <InActiveChip />
