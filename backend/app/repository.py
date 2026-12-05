@@ -155,8 +155,9 @@ class PostgreInventoryRepository:
                 reason=reason.strip(),
                 created_at=now,
             )
+
             self._db.add(adjustment)
-            self._db.commit()
+            self._db.flush()  # Ensure adjustment_id is generated before commit
             self._db.refresh(adjustment)
             product_row = self._db.execute(
             select(Product.product_name, Product.sku).where(
@@ -167,25 +168,27 @@ class PostgreInventoryRepository:
             user_name = self._db.scalar(
             select(User.full_name).where(User.user_id == user_id)
             )
+            record = InventoryAdjustmentRecord(
+                adjustment_id=adjustment.adjustment_id,
+                product_id=adjustment.product_id,
+                shop_id=adjustment.shop_id,
+                user_id=adjustment.user_id,
+                user_name=user_name,
+                product_name=product_row[0] if product_row else None,
+                sku=product_row[1] if product_row else None,
+                adjustment_type=adjustment.adjustment_type,  # type: ignore[arg-type]
+                previous_quantity=adjustment.previous_quantity,
+                quantity_change=adjustment.quantity_change,
+                new_quantity=adjustment.new_quantity,
+                reason=adjustment.reason,
+                created_at=adjustment.created_at,
+            )
+            self._db.commit()
         except Exception:
             self._db.rollback()
             raise
+        return record
 
-        return InventoryAdjustmentRecord(
-            adjustment_id=adjustment.adjustment_id,
-            product_id=adjustment.product_id,
-            shop_id=adjustment.shop_id,
-            user_id=adjustment.user_id,
-            user_name=user_name,
-            product_name=product_row[0] if product_row else None,
-            sku=product_row[1] if product_row else None,
-            adjustment_type=adjustment.adjustment_type,  # type: ignore[arg-type]
-            previous_quantity=adjustment.previous_quantity,
-            quantity_change=adjustment.quantity_change,
-            new_quantity=adjustment.new_quantity,
-            reason=adjustment.reason,
-            created_at=adjustment.created_at,
-        )
     def _query_adjustments(
         self,
         shop_id: UUID,
