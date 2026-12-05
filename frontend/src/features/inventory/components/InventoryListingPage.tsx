@@ -1,15 +1,39 @@
-// import ProductTable from "../../components/product-management/ProductTable";
-// import TableControl from "../../components/product-management/TableControl";
-// import { fakeProducts } from "../product-management/fakeProducts";
 
-// export default function InventoryListing() {
-//   return (
-//     <div>
-//       {/* Control */}
-//       <TableControl />
+import { useState } from "react";
+import ProductTable from "../../product/components/ProductTable";
+import TableControl from "../../product/components/TableControl";
 
-//       {/* Table */}
-//       <ProductTable products={fakeProducts} />
-//     </div>
-//   );
-// }
+import { fakeProducts } from "../../product/services/fakeProducts";
+import { Product } from "../../product/types/types";
+import AdjustStockForm from "./AdjustStockForm";
+
+
+export default function InventoryListingPage() {
+    const [adjusting, setAdjusting] = useState<Product | null>(null);
+    const [adjustOpen, setAdjustOpen] = useState(false);
+  
+    return (
+        <>
+            <div>
+                {/* Control */}
+                <TableControl />
+
+                {/* Table */}
+                <ProductTable
+                    products={fakeProducts}
+                    onAdjust={(product) => {
+                        setAdjusting(product);
+                        setAdjustOpen(true);
+                    }}
+                />
+
+                <AdjustStockForm
+                    key={adjusting?.sku}
+                    product={adjusting}
+                    open={adjustOpen}
+                    onClose={() => setAdjustOpen(false)}
+                />
+            </div>
+        </> 
+    );
+}

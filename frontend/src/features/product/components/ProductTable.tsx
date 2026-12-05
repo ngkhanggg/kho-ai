@@ -12,7 +12,7 @@ import DeleteForm from "./forms/DeleteForm";
 
 const ITEM_PER_PAGE = 10;
 
-export default function ProductTable({ products, onChanged }: { products: Product[]; onChanged: () => void; }) {
+export default function ProductTable({ products, onChanged, onAdjust }: { products: Product[]; onChanged?: () => void; onAdjust?: (product:Product) => void;}) {
   // View Modal
   const [selected, setSelected] = useState<Product | null>(null);
   const [open, setOpen] = useState(false);
@@ -102,7 +102,16 @@ export default function ProductTable({ products, onChanged }: { products: Produc
                   <InActiveChip />
                 )}
               </td>
-              {!isProduct && <div><button className="flex cursor-pointer mt-2 p-1 items-center gap-1 border-1 text-on-secondary-container bg-secondary-container rounded-xl"><Diff/> Adjust</button></div>}
+              {!isProduct && (
+                <td className="p-2">
+                  <button
+                    onClick={() => onAdjust?.(product)}
+                    className="flex cursor-pointer p-1 items-center gap-1 border-1 text-on-secondary-container bg-secondary-container rounded-xl"
+                  >
+                    <Diff /> Adjust
+                  </button>
+                </td>
+              )}
               {isProduct && <td className="p-2" onClick={(e) => e.stopPropagation()}>
                 <div className="relative w-8 h-8">
                   <select
@@ -138,7 +147,7 @@ export default function ProductTable({ products, onChanged }: { products: Produc
       {isProduct == true ? 
         <ProductSideModal product={selected} open={open} onClose={() => setOpen(false)} /> 
         : 
-        <InventorySideModal product={selected}open={open} onClose={() => setOpen(false)} />}
+        <InventorySideModal product={selected} open={open} onClose={() => setOpen(false)} />}
 
       <EditProductForm
         key={editing?.sku}

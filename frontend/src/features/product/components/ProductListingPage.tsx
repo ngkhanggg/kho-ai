@@ -1,10 +1,12 @@
 import { Plus } from "lucide-react";
-import ProductTable from "../../components/product-management/ProductTable";
-import TableControl from "../../components/product-management/TableControl";
+import ProductTable from "./ProductTable";
+import TableControl from "./TableControl";
 import { useEffect, useState } from "react";
-import AddProductForm from "../../components/product-management/forms/AddProductForm";
-import { Product } from "./types";
-import { productsApi, toProduct } from "./products";
+import AddProductForm from "./forms/AddProductForm";
+import type { Product } from "../types/types";
+import { productsApi, toProduct } from "../products";
+import { fakeProducts } from "../services/fakeProducts";
+
 
 export default function ProductListingPage({ title }: { title: string }) {
   const [open, setOpen] = useState(false);
@@ -15,7 +17,7 @@ export default function ProductListingPage({ title }: { title: string }) {
   async function reload() {
     try {
       const data = await productsApi.list();
-      console.log(data)
+      // console.log(data);
       setProducts(data.map(toProduct));
       setError("");
     } catch (e) {
@@ -51,7 +53,7 @@ export default function ProductListingPage({ title }: { title: string }) {
         {loading ? (
           <p>Loading...</p>
         ) : (
-          <ProductTable products={products} onChanged={reload} />
+          <ProductTable products={fakeProducts} onChanged={reload} />
         )}
 
         <AddProductForm

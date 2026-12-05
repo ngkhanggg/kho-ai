@@ -1,4 +1,5 @@
-import { Product } from "./types";
+import { Product } from "./types/types";
+
 
 const BASE = "/api/v1/products";
 

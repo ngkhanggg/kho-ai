@@ -7,6 +7,7 @@ import PlaceholderPage from "./components/PlaceholderPage";
 import ProductListingPage from "./features/product/components/ProductListingPage";
 import InventoryLayout from "./features/inventory/InventoryLayout";
 import InventoryHistoryPage from "./features/inventory/components/InventoryHistoryPage";
+import InventoryListingPage from "./features/inventory/components/InventoryListingPage";
 
 export default function App() {
   return (
@@ -38,8 +39,8 @@ export default function App() {
           element={<InventoryLayout />}
         >
             <Route index element={<Navigate to="listing" replace />} />
-            {/* <Route path="listing" element={<InventoryListingPage />} /> */}
-            <Route path="history" element={<InventoryHistoryPage />} />
+            <Route path="listing" element={<InventoryListingPage />} />
+            {/* <Route path="history" element={<InventoryHistoryPage />} /> */}
         </Route>
         <Route
           path="/sales"
