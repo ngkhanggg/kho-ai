@@ -142,3 +142,36 @@ class Product(Base):
         default="ACTIVE",
         server_default="ACTIVE",
     )
+
+
+class SalesRecord(Base):
+    __tablename__ = "sales_records"
+    __table_args__ = (
+        CheckConstraint("total_amount >= 0", name="ck_sales_records_non_negative_total_amount"),
+    )
+
+    sale_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    shop_id: Mapped[UUID] = mapped_column(ForeignKey("shops.shop_id"), nullable=False, index=True)
+    sale_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    total_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+
+class SaleItem(Base):
+    __tablename__ = "sale_items"
+    __table_args__ = (
+        CheckConstraint("quantity > 0", name="ck_sale_items_positive_quantity"),
+        CheckConstraint("selling_price >= 0", name="ck_sale_items_non_negative_selling_price"),
+        CheckConstraint("subtotal >= 0", name="ck_sale_items_non_negative_subtotal"),
+    )
+
+    sale_item_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    sale_id: Mapped[int] = mapped_column(ForeignKey("sales_records.sale_id"), nullable=False, index=True)
+    product_id: Mapped[UUID] = mapped_column(ForeignKey("products.product_id"), nullable=False, index=True)
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False)
+    selling_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
