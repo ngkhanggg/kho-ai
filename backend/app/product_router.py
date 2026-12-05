@@ -14,6 +14,7 @@ from app.schema import CreateProductRequest, UpdateProductRequest
 
 router = APIRouter(prefix="/api/v1/products", tags=["products"])
 
+
 class ProductListItem(BaseModel):
     product_id: UUID
     product_name: str
@@ -24,24 +25,26 @@ class ProductListItem(BaseModel):
     status: str
 
 
+def to_item(product) -> ProductListItem:
+    return ProductListItem(
+        product_id=product.product_id,
+        product_name=product.product_name,
+        sku=product.sku,
+        product_category=product.product_category,
+        description=product.description,
+        unit_price=product.unit_price,
+        status=product.status,
+    )
+
+
 @router.get("")
 def list_products(
     session: Annotated[AccessSession, Depends(require_active_session)],
     db: Annotated[Session, Depends(get_db)],
 ) -> list[ProductListItem]:
     products = PostgreProductRepository(db).list_products(session.shop_id)
-    return [
-            ProductListItem(
-            product_id=product.product_id,
-            product_name=product.product_name,
-            sku=product.sku,
-            product_category=product.product_category,
-            description=product.description,
-            unit_price=product.unit_price,
-            status=product.status,
-        )
-        for product in products
-    ]
+    return [to_item(p) for p in products]
+
 
 @router.get("/{product_id}")
 def get_product(
@@ -55,12 +58,8 @@ def get_product(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Product not found",
         )
+    return to_item(product)
 
-    return ProductListItem(
-        product_id=product.product_id,
-        product_name=product.product_name,
-        sku=product.sku,
-    )
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_product(
@@ -75,7 +74,7 @@ def create_product(
             sku=payload.sku,
             product_category=payload.product_category,
             description=payload.description,
-            unit_price=payload.unit_price
+            unit_price=payload.unit_price,
         )
     except DuplicateProductSKUError as exc:
         raise HTTPException(
@@ -83,11 +82,8 @@ def create_product(
             detail=str(exc),
         ) from exc
 
-    return ProductListItem(
-        product_id=product.product_id,
-        product_name=product.product_name,
-        sku=product.sku,
-    )
+    return to_item(product)
+
 
 @router.patch("/{product_id}")
 def update_product(
@@ -119,11 +115,8 @@ def update_product(
             detail="Product not found",
         )
 
-    return ProductListItem(
-        product_id=product.product_id,
-        product_name=product.product_name,
-        sku=product.sku,
-    )
+    return to_item(product)
+
 
 @router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deactivate_product(

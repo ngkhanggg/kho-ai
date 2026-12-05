@@ -53,12 +53,12 @@ export default function EditProductForm({ product, open, onClose, onSaved }: Edi
             : "opacity-0 scale-95 pointer-events-none"
         }`}
       >
-        <form className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <h1 className="font-bold text-2xl">Edit Product</h1>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="pName">Product Name*</label>
-            <input id="pName" className={inputClass} type="text" defaultValue={product?.name} />
+            <input id="pName" name="product_name" required className={inputClass} type="text" defaultValue={product?.name} />
           </div>
 
           <div className="flex flex-col gap-2">
@@ -67,8 +67,8 @@ export default function EditProductForm({ product, open, onClose, onSaved }: Edi
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="pPrice">Unit Price*</label>
-            <input id="pPrice" className={inputClass} type="text" defaultValue={product?.price} />
+            <label htmlFor="pPrice">Unit Price*</label> 
+            <input id="pPrice" name="unit_price" required className={inputClass} type="number" min="0" step="0.01" defaultValue={product?.price} />
           </div>
 
           {/* Category with dropdown icon */}
@@ -91,6 +91,7 @@ export default function EditProductForm({ product, open, onClose, onSaved }: Edi
             <div className="relative">
               <textarea
                 id="pDescription"
+                name="description"
                 className={`${inputClass} min-h-30 pb-8 resize-none`}
                 maxLength={MAX_DESC}
                 value={description}
