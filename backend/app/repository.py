@@ -8,7 +8,8 @@ from sqlalchemy import func, select, desc , asc, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Shop, User, InventoryAdjustment, InventoryItem, Product
+from app.models import Shop, User, InventoryAdjustment, InventoryItem, Product, SalesRecord, SaleItem
+from app.schema import SalesItemRequest, SalesRecordResponse, SalesItemResponse
 from app.ports import UserRecord
 from app.ports import InventoryAdjustmentRecord
 class PostgreUserRepository:
@@ -118,45 +119,14 @@ class PostgreInventoryRepository:
         reason: str,
     ) -> InventoryAdjustmentRecord:
         try:
-            item = self._db.scalar(
-                select(InventoryItem)
-                .where(
-                    InventoryItem.shop_id == shop_id,
-                    InventoryItem.product_id == product_id,
-                )
-                .with_for_update()
-            )
-            if item is None:
-                raise KeyError("Product could not be found.")
-
-            previous_quantity = item.stock_quantity
-            if adjustment_type == "increase":
-                new_quantity = previous_quantity + quantity
-            elif adjustment_type == "decrease":
-                new_quantity = previous_quantity - quantity
-            else:
-                new_quantity = quantity
-
-            if new_quantity < 0:
-                raise ValueError("Stock quantity cannot be negative")
-
-            now = datetime.now(timezone.utc)
-            item.stock_quantity = new_quantity
-            item.updated_at = now
-
-            adjustment = InventoryAdjustment(
-                product_id=product_id,
+            adjustment = self.stage_stock_adjustment(
                 shop_id=shop_id,
+                product_id=product_id,
                 user_id=user_id,
                 adjustment_type=adjustment_type,
-                previous_quantity=previous_quantity,
-                quantity_change=new_quantity - previous_quantity,
-                new_quantity=new_quantity,
-                reason=reason.strip(),
-                created_at=now,
+                quantity=quantity,
+                reason=reason,
             )
-
-            self._db.add(adjustment)
             self._db.flush()  # Ensure adjustment_id is generated before commit
             self._db.refresh(adjustment)
             product_row = self._db.execute(
@@ -188,6 +158,56 @@ class PostgreInventoryRepository:
             self._db.rollback()
             raise
         return record
+
+    def stage_stock_adjustment(
+        self,
+        shop_id: UUID,
+        product_id: UUID,
+        user_id: UUID,
+        adjustment_type: Literal["increase", "decrease", "set"],
+        quantity: int,
+        reason: str,
+    ) -> InventoryAdjustment:
+        item = self._db.scalar(
+            select(InventoryItem)
+            .where(
+                InventoryItem.shop_id == shop_id,
+                InventoryItem.product_id == product_id,
+            )
+            .with_for_update()
+        )
+        if item is None:
+            raise KeyError("Product could not be found.")
+
+        previous_quantity = item.stock_quantity
+        if adjustment_type == "increase":
+            new_quantity = previous_quantity + quantity
+        elif adjustment_type == "decrease":
+            new_quantity = previous_quantity - quantity
+        else:
+            new_quantity = quantity
+
+        if new_quantity < 0:
+                raise ValueError("Stock quantity cannot be negative")
+
+        now = datetime.now(timezone.utc)
+        item.stock_quantity = new_quantity
+        item.updated_at = now
+
+        adjustment = InventoryAdjustment(
+            product_id=product_id,
+            shop_id=shop_id,
+            user_id=user_id,
+            adjustment_type=adjustment_type,
+            previous_quantity=previous_quantity,
+            quantity_change=new_quantity - previous_quantity,
+            new_quantity=new_quantity,
+            reason=reason.strip(),
+            created_at=now,
+        )
+
+        self._db.add(adjustment)
+        return adjustment
 
     def _query_adjustments(
         self,
@@ -460,3 +480,96 @@ class PostgreProductRepository:
                     "A product with this SKU already exists."
                 ) from exc
             raise
+
+class PostgreSalesRepository:
+    def __init__(self, db: Session) -> None:
+        self._db = db
+
+    def record_sale(
+        self,
+        *, # all following parameters must be passed as keyword arguments
+        shop_id: UUID,
+        user_id: UUID,
+        items: list[SalesItemRequest],
+    ) -> SalesRecordResponse:
+        # If the items list is empty, raise an error
+        if not items:
+            raise ValueError("A sale must contain at least one item.")
+
+        with self._db.begin():
+            product_ids = {item.product_id for item in items} # Get all the product IDs from the items
+            active_product_ids = set(
+                self._db.scalars(
+                    select(Product.product_id)
+                    .where( # Check if all product IDs exist and are active in the database
+                        Product.shop_id == shop_id,
+                        Product.product_id.in_(product_ids),
+                        Product.status == "ACTIVE",
+                    )
+                )
+            )
+
+            if active_product_ids != product_ids:
+                raise ValueError("One or more products do not exist or are inactive.")
+
+            subtotal = [item.quantity * item.selling_price for item in items]
+            total_amount = sum(subtotal, Decimal("0.00"))
+
+            if total_amount > Decimal("9999999999.99"):
+                raise ValueError("Total amount exceeds the maximum allowed value.")
+
+            # Create a new sale record
+            sale_record = SalesRecord(
+                shop_id=shop_id,
+                sale_date=datetime.now(timezone.utc),
+                total_amount=total_amount,
+            )
+            self._db.add(sale_record)
+            self._db.flush()  # Ensure sale_id is generated before adding sale items
+
+            sale_items = []
+            for item, subtotal in zip(items, subtotal, strict=True):
+                sale_items.append(
+                    SaleItem(
+                        sale_id=sale_record.sale_id,
+                        product_id=item.product_id,
+                        quantity=item.quantity,
+                        selling_price=item.selling_price,
+                        subtotal=subtotal,
+                    )
+                )
+            self._db.add_all(sale_items)
+
+            inventory = PostgreInventoryRepository(self._db)
+
+            for item in sorted(items, key=lambda line: line.product_id):
+                inventory.stage_stock_adjustment(
+                    shop_id=shop_id,
+                    product_id=item.product_id,
+                    user_id=user_id,
+                    adjustment_type="decrease",
+                    quantity=item.quantity,
+                    reason=f"Sale recorded for sale_id {sale_record.sale_id}",
+                )
+
+                self._db.flush()  # Ensure adjustments are staged before committing
+
+            response = SalesRecordResponse(
+                sale_id=sale_record.sale_id,
+                shop_id=shop_id,
+                sale_date=sale_record.sale_date,
+                created_at=sale_record.created_at,
+                total_amount=sale_record.total_amount,
+                items=[
+                    SalesItemResponse(
+                        sale_item_id=sale_item.sale_item_id,
+                        product_id=sale_item.product_id,
+                        quantity=sale_item.quantity,
+                        selling_price=sale_item.selling_price,
+                        subtotal=sale_item.subtotal,
+                    )
+                    for sale_item in sale_items
+                ],
+            )
+
+        return response

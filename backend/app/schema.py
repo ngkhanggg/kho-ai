@@ -150,3 +150,23 @@ class UpdateProductRequest(BaseModel):
         if value is None:
             raise ValueError("This field cannot be null.")
         return value
+
+class SalesItemRequest(BaseModel):
+    product_id: uuid.UUID
+    quantity: int = Field(..., gt=0)
+    selling_price: Decimal = Field(..., ge=0, max_digits=12, decimal_places=2)
+
+class SalesRecordRequest(BaseModel):
+    items: list[SalesItemRequest] = Field(min_length=1)
+
+class SalesItemResponse(SalesItemRequest):
+    sale_item_id: int
+    subtotal: Decimal
+
+class SalesRecordResponse(BaseModel):
+    sale_id: int
+    shop_id: uuid.UUID
+    sale_date: datetime
+    created_at: datetime
+    total_amount: Decimal
+    items: list[SalesItemResponse]
