@@ -1,5 +1,4 @@
-import { Product } from "./types/types";
-
+import type { Product } from "./types/types";
 
 const BASE = "/api/v1/products";
 
@@ -11,6 +10,14 @@ export type ApiProduct = {
   description: string | null;
   unit_price: number | string;
   status: string;
+};
+
+type ProductPayload = {
+  product_name: string;
+  sku: string;
+  product_category: string;
+  description: string | null;
+  unit_price: number;
 };
 
 export function toProduct(p: ApiProduct): Product {
@@ -26,25 +33,29 @@ export function toProduct(p: ApiProduct): Product {
   };
 }
 
-async function request<T>(url:string, options: RequestInit = {}): Promise<T> {
-    const res = await fetch(url, {
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        ...options,
-    });
+export async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(url, {
+    credentials: "include",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
 
-    if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        throw new Error(body?.detail ?? res.statusText);
-    }
-    return res.status === 204 ? (undefined as T) : res.json();
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.detail ?? res.statusText);
+  }
+  return res.status === 204 ? (undefined as T) : res.json();
 }
 
 export const productsApi = {
   list: () => request<ApiProduct[]>(BASE),
-  create: (data: Partial<ApiProduct>) =>
+  create: (data: ProductPayload) =>
     request<ApiProduct>(BASE, { method: "POST", body: JSON.stringify(data) }),
-  update: (id: string, data: Partial<ApiProduct>) =>
+  update: (id: string, data: Partial<ProductPayload>) =>
     request<ApiProduct>(`${BASE}/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
-  deactivate: (id: string) => request<void>(`${BASE}/${id}`, { method: "DELETE" }),
+  deactivate: (id: string) =>
+    request<void>(`${BASE}/${id}`, { method: "DELETE" }),
 };

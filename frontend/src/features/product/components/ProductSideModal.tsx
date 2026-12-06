@@ -41,7 +41,7 @@ export default function ProductSideModal({
             </div>
 
             <img
-              src={product.img}
+              src={product.img ? product.img : ""}
               alt={product.name}
               className="w-full rounded-3xl my-4 max-h-2/4"
             />

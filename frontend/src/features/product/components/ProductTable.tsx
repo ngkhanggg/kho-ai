@@ -91,7 +91,7 @@ export default function ProductTable({ products, onChanged, onAdjust }: { produc
               <td className="p-2">
                 <div className="flex items-center gap-2">
                   <img
-                    src={product.img}
+                    src={product.img ? product.img : ""}
                     alt=""
                     className="w-8 h-8 rounded-lg"
                   />
@@ -105,7 +105,7 @@ export default function ProductTable({ products, onChanged, onAdjust }: { produc
               </td>
               <td className="p-2">{product.sku}</td>
               <td className="p-2">{product.cat}</td>
-              <td className="p-2">{product.price}</td>
+              <td className="p-2">{isProduct ? product.price : product.stock}</td>
               <td className="p-2">
                 {product.status.trim().toLowerCase() === "active" ? (
                   <ActiveChip />

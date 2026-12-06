@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 import DimmedCover from "../../../components/DimmedCover";
 import type { Product } from "../../product/types/types";
+import { type ApiAdjustmentType, inventoryApi } from "../inventory";
+
 
 type AdjustStockFormProps = {
   product: Product | null;
   open: boolean;
   onClose: () => void;
+  onSaved?: () => void;
 };
 
 type AdjustType = "in" | "out" | "correction";
@@ -17,26 +20,52 @@ const TYPES: { value: AdjustType; label: string }[] = [
   { value: "correction", label: "Stock Correction" },
 ];
 
-const CURRENT_STOCK = 67;
+const API_TYPE: Record<AdjustType, ApiAdjustmentType> = {
+  in: "increase",
+  out: "decrease",
+  correction: "set",
+};
+
 const inputClass = "w-full rounded-xl bg-surface-container-highest p-4";
 
-export default function AdjustStockForm({ product, open, onClose }: AdjustStockFormProps) {
+export default function AdjustStockForm({ product, open, onClose, onSaved }: AdjustStockFormProps) {
   const [step, setStep] = useState<1 | 2>(1);
   const [type, setType] = useState<AdjustType>("in");
   const [quantity, setQuantity] = useState(0);
   const [note, setNote] = useState("");
+  const [stock, setStock] = useState<number | null>(null);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    if (!open || !product) return;
+    let cancelled = false;
+    setStock(null);
+    inventoryApi
+      .getStock(product.id)
+      .then((s) => !cancelled && setStock(s.stock_quantity))
+      .catch((e) => !cancelled && setError((e as Error).message));
+    return () => {
+      cancelled = true;
+    };
+  }, [open, product?.id]);
+
+  const current = stock ?? 0;
   const typeLabel = TYPES.find((t) => t.value === type)!.label;
   const delta =
-    type === "in" ? quantity : type === "out" ? -quantity : quantity - CURRENT_STOCK;
-  const resulting = CURRENT_STOCK + delta;
-  const valid = (type === "correction" ? quantity >= 0 : quantity > 0) && resulting >= 0;
+    type === "in" ? quantity : type === "out" ? -quantity : quantity - current;
+  const resulting = current + delta;
+  const valid =
+    stock !== null &&
+    (type === "correction" ? quantity >= 0 : quantity > 0) &&
+    resulting >= 0;
 
   function handleClose() {
     setStep(1);
     setType("in");
     setQuantity(0);
     setNote("");
+    setError("");
     onClose();
   }
 
@@ -45,9 +74,22 @@ export default function AdjustStockForm({ product, open, onClose }: AdjustStockF
     if (valid) setStep(2);
   }
 
-  function handleSave() {
-    console.log("adjust", product?.id, { type, quantity, note });
-    handleClose();
+  async function handleSave() {
+    if (!product) return;
+    setSaving(true);
+    try {
+      await inventoryApi.adjust(product.id, {
+        adjustment_type: API_TYPE[type],
+        quantity,
+        reason: note,
+      });
+      onSaved?.();
+      handleClose();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -98,7 +140,7 @@ export default function AdjustStockForm({ product, open, onClose }: AdjustStockF
 
               <div className="flex flex-col gap-2">
                 <label>Current Stock (read-only)</label>
-                <input className={inputClass} type="text" disabled value={CURRENT_STOCK} />
+                <input className={inputClass} type="text" disabled value={stock ?? "..."} />
               </div>
 
               <div className="flex flex-col gap-2">
@@ -126,8 +168,11 @@ export default function AdjustStockForm({ product, open, onClose }: AdjustStockF
                     className={`${inputClass} flex-1`}
                     type="number"
                     min={0}
+                    step={1}
                     value={quantity}
-                    onChange={(e) => setQuantity(Math.max(0, Number(e.target.value)))}
+                    onChange={(e) =>
+                      setQuantity(Math.max(0, Math.floor(Number(e.target.value))))
+                    }
                   />
                   <button
                     type="button"
@@ -162,6 +207,8 @@ export default function AdjustStockForm({ product, open, onClose }: AdjustStockF
                 />
               </div>
 
+              {error && <p className="text-red-600">{error}</p>}
+
               <div className="flex justify-end gap-4">
                 <button type="button" onClick={handleClose} className="rounded-xl border px-8 py-4">
                   Cancel
@@ -193,7 +240,7 @@ export default function AdjustStockForm({ product, open, onClose }: AdjustStockF
 
             <div className="flex justify-between border-b pb-4">
               <span>Current Stock</span>
-              <span>{CURRENT_STOCK}</span>
+              <span>{stock ?? "..."}</span>
             </div>
 
             <div className="flex justify-between border-b pb-4">
@@ -212,18 +259,22 @@ export default function AdjustStockForm({ product, open, onClose }: AdjustStockF
         </div>
 
         {step === 2 && (
-          <div className="flex justify-end gap-4">
-            <button type="button" onClick={handleClose} className="rounded-xl border px-8 py-4">
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="rounded-xl bg-primary px-8 py-4 text-white"
-            >
-              Save
-            </button>
-          </div>
+          <>
+            {error && <p className="text-red-600">{error}</p>}
+            <div className="flex justify-end gap-4">
+              <button type="button" onClick={handleClose} className="rounded-xl border px-8 py-4">
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleSave}
+                className="rounded-xl bg-primary px-8 py-4 text-white disabled:opacity-40"
+              >
+                {saving ? "Saving..." : "Save"}
+              </button>
+            </div>
+          </>
         )}
       </div>
     </>

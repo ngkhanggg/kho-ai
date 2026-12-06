@@ -1,18 +1,47 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProductTable from "../../product/components/ProductTable";
-import { fakeProducts } from "../../product/services/fakeProducts";
+import { productsApi, toProduct } from "../../product/products";
+import { inventoryApi } from "../inventory";
 import type { Product } from "../../product/types/types";
 import AdjustStockForm from "./AdjustStockForm";
 import TableControl from "../../product/components/TableControl";
 
 export default function InventoryListingPage() {
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
     const [adjusting, setAdjusting] = useState<Product | null>(null);
     const [adjustOpen, setAdjustOpen] = useState(false);
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("");
     const [status, setStatus] = useState("");
     const [, setSearchParams] = useSearchParams();
+
+    async function reload() {
+        try {
+            const [prods, inv] = await Promise.all([
+                productsApi.list(),
+                inventoryApi.list(),
+            ]);
+            const stockById = new Map(inv.map((i) => [i.product_id, i.stock_quantity]));
+            setProducts(
+                prods.map((p) => ({
+                    ...toProduct(p),
+                    stock: stockById.get(p.product_id) ?? 0,
+                }))
+            );
+            setError("");
+        } catch (e) {
+            setError((e as Error).message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        reload();
+    }, []);
 
     function resetPage() {
         setSearchParams((prev) => {
@@ -23,16 +52,16 @@ export default function InventoryListingPage() {
 
     const categoryOptions = useMemo(
         () =>
-            [...new Set(fakeProducts.map((p) => p.cat))]
+            [...new Set(products.map((p) => p.cat))]
                 .filter(Boolean)
                 .sort()
                 .map((c) => ({ value: c, label: c })),
-        []
+        [products]
     );
 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
-        return fakeProducts.filter((p) => {
+        return products.filter((p) => {
             const matchSearch =
                 !q ||
                 p.name.toLowerCase().includes(q) ||
@@ -41,7 +70,7 @@ export default function InventoryListingPage() {
             const matchStatus = !status || p.status.trim().toLowerCase() === status;
             return matchSearch && matchCategory && matchStatus;
         });
-    }, [search, category, status]);
+    }, [products, search, category, status]);
 
     return (
         <>
@@ -56,19 +85,25 @@ export default function InventoryListingPage() {
                     categoryOptions={categoryOptions}
                 />
 
-                <ProductTable
-                    products={filtered}
-                    onAdjust={(product) => {
-                        setAdjusting(product);
-                        setAdjustOpen(true);
-                    }}
-                />
+                {error && <p className="text-red-600 my-2">{error}</p>}
+                {loading ? (
+                    <p>Loading...</p>
+                ) : (
+                    <ProductTable
+                        products={filtered}
+                        onAdjust={(product) => {
+                            setAdjusting(product);
+                            setAdjustOpen(true);
+                        }}
+                    />
+                )}
 
                 <AdjustStockForm
-                    key={adjusting?.sku}
+                    key={adjusting?.id}
                     product={adjusting}
                     open={adjustOpen}
                     onClose={() => setAdjustOpen(false)}
+                    onSaved={reload}
                 />
             </div>
         </>
