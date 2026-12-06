@@ -150,3 +150,28 @@ class UpdateProductRequest(BaseModel):
         if value is None:
             raise ValueError("This field cannot be null.")
         return value
+
+class SaleSummaryResponse(BaseModel):
+    sale_id: int
+    shop_id: uuid.UUID
+    sale_date: datetime
+    item_count: int
+    total_amount: Decimal
+    created_at:datetime
+
+class SaleItemResponse(BaseModel):
+    sale_item_id:int
+    product_id: uuid.UUID
+    product_name:str | None = None
+    sku: str | None = None
+    quantity: int
+    selling_price: Decimal
+    subtotal: Decimal
+
+class SaleDetailResponse(BaseModel):
+    sale_id: int
+    shop_id: uuid.UUID
+    sale_date: datetime
+    total_amount: Decimal
+    created_at:datetime
+    items: list[SaleItemResponse]

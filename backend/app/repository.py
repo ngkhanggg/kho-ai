@@ -8,8 +8,8 @@ from sqlalchemy import func, select, desc , asc, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Shop, User, InventoryAdjustment, InventoryItem, Product
-from app.ports import UserRecord
+from app.models import Shop, User, InventoryAdjustment, InventoryItem, Product, SaleItem,SalesRecord
+from app.ports import UserRecord, SaleDetailRecord ,SaleSummaryRecord, SaleItemRecord
 from app.ports import InventoryAdjustmentRecord
 class PostgreUserRepository:
     def __init__(self, db: Session) -> None:
@@ -460,3 +460,86 @@ class PostgreProductRepository:
                     "A product with this SKU already exists."
                 ) from exc
             raise
+class PostgreSalesRepository:
+    def __init__(self, db:Session) -> None:
+        self._db = db
+
+    def list_sales(
+                    self,
+                    shop_id: UUID,
+                    *,
+                    start_date: datetime | None = None,
+                    end_date: datetime | None = None,
+                    sort_order: Literal["asc", "desc"] = "desc",
+                    limit: int = 50,
+                    offset: int = 0,
+            ) -> list[SaleSummaryRecord]:
+        item_count = func.count(SaleItem.sale_item_id).label("item_count")
+        stmt = (
+            select(SalesRecord, item_count)
+            .outerjoin(SaleItem, SaleItem.sale_id == SalesRecord.sale_id)
+            .where(SalesRecord.shop_id == shop_id)
+            .group_by(SalesRecord.sale_id)
+        )
+        if start_date is not None:
+            stmt = stmt.where(SalesRecord.sale_date >= start_date)
+        if end_date is not None:
+            stmt = stmt.where(SalesRecord.sale_date <= end_date)
+
+        if sort_order == 'asc':
+            stmt = stmt.order_by(asc(SalesRecord.sale_date), asc(SalesRecord.sale_id))
+        else:
+            stmt = stmt.order_by(desc(SalesRecord.sale_date), desc(SalesRecord.sale_id))
+        stmt = stmt.limit(limit).offset(offset)
+        rows = self._db.execute(stmt).all()
+
+        return [
+            SaleSummaryRecord(
+                sale_id = sale.sale_id,
+                shop_id= sale.shop_id,
+                sale_date = sale.sale_date,
+                item_count = int (item_count or 0),
+                total_amount= sale.total_amount,
+                created_at= sale.created_at,
+            )
+            for sale, item_count in rows
+        ]
+
+    def get_sale_detail(
+            self, shop_id: UUID, sale_id: int
+    ) -> SaleDetailRecord | None:
+        sale = self._db.scalar(
+            select(SalesRecord).where(
+                SalesRecord.shop_id == shop_id,
+                SalesRecord.sale_id == sale_id
+            )
+        )
+        if sale is None:
+            return None
+
+        item_rows = self._db.execute(
+            select(SaleItem, Product.product_name, Product.sku)
+            .outerjoin(Product, Product.product_id == SaleItem.product_id)
+            .where(SaleItem.sale_id == sale.sale_id)
+            .order_by(asc(SaleItem.sale_item_id))
+        ).all()
+
+        return SaleDetailRecord(
+            sale_id=sale.sale_id,
+            shop_id=sale.shop_id,
+            sale_date=sale.sale_date,
+            total_amount=sale.total_amount,
+            created_at=sale.created_at,
+            items=[
+                SaleItemRecord(
+                    sale_item_id=item.sale_item_id,
+                    product_id=item.product_id,
+                    product_name=product_name,
+                    sku=sku,
+                    quantity=item.quantity,
+                    selling_price=item.selling_price,
+                    subtotal=item.subtotal,
+                )
+                for item, product_name, sku in item_rows
+            ],
+        )
