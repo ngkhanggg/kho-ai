@@ -24,7 +24,9 @@ import TableControl from "./TableControl";
 
 export default function ProductListingPage({ title }: { title: string }) {
   // Data
-  const { data, loading, error, reload } = useFetch(productsApi.list);
+  const { data, loading, error, reload } = useFetch((signal) =>
+    productsApi.list(signal, { includeInactive: true }),
+  );
   const products = useMemo(() => data ?? [], [data]);
 
   // Filters + pagination (client-side: everything is already in memory)

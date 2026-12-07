@@ -37,8 +37,10 @@ export function toProduct(p: ApiProduct): Product {
 
 export const productsApi = {
   // Returns UI-shaped Product[]
-  list: (signal?: AbortSignal) =>
-    api.get<ApiProduct[]>(BASE, signal).then((ps) => ps.map(toProduct)),
+  list: (signal?: AbortSignal, { includeInactive = false } = {}) => {
+    const url = includeInactive ? `${BASE}?include_inactive=true` : BASE;
+    return api.get<ApiProduct[]>(url, signal).then((ps) => ps.map(toProduct));
+  },
   create: (data: ProductPayload) => api.post<ApiProduct>(BASE, data),
   update: (id: string, data: Partial<ProductPayload>) =>
     api.patch<ApiProduct>(`${BASE}/${id}`, data),

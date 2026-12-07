@@ -373,15 +373,11 @@ class PostgreProductRepository:
     def __init__(self, db: Session) -> None:
         self._db = db
 
-    def list_products(self, shop_id: UUID) -> list[Product]:
-        statement = (
-            select(Product)
-            .where(
-                Product.shop_id == shop_id,
-                Product.status == "ACTIVE",
-            )
-            .order_by(Product.product_name, Product.product_id)
-        )
+    def list_products(self, shop_id: UUID, *, include_inactive: bool = False) -> list[Product]:
+        statement = select(Product).where(Product.shop_id == shop_id)
+        if not include_inactive:
+            statement = statement.where(Product.status == "ACTIVE")
+        statement = statement.order_by(Product.product_name, Product.product_id)
         return list(self._db.scalars(statement))
 
     def get_product(self, shop_id: UUID, product_id: UUID) -> Product | None:
