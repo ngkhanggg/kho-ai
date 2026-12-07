@@ -14,7 +14,7 @@ BATCH_SIZE = 5000
 class ImportCatalogSeed:
     def __init__(self, data_dir: Path, skus: Sequence[str] | None):
         filters = [("sku", "in", list(skus))] if skus else None
-        products = pq.read_table(data_dir / "products.parquet", filters=filters)
+        products = pq.read_table(data_dir / "products_v2.parquet", filters=filters)
         stock_rows = pq.read_table(data_dir / "inventory.parquet", filters=filters)
         product_skus = set(products["sku"].to_pylist())
         stock_by_sku = dict(zip(stock_rows["sku"].to_pylist(), stock_rows["quantity"].to_pylist()))
