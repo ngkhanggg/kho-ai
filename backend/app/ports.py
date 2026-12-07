@@ -1,3 +1,5 @@
+from app.schema import SalesItemRequest, SalesRecordResponse
+
 import uuid
 from datetime import datetime, timezone
 from typing import Protocol

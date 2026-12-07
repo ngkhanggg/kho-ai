@@ -12,4 +12,3 @@ app.include_router(sales_router)
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
-
