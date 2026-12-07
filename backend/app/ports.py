@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from typing import Protocol
 from pydantic import BaseModel
 from typing import Literal
+from decimal import Decimal
+
 class UserRecord(BaseModel):
     user_id: uuid.UUID
     shop_id: uuid.UUID
@@ -257,12 +259,103 @@ class InMemoryInventoryRepository:
             limit=limit,
             offset=offset,
         )
+class SaleSummaryRecord(BaseModel):
+    sale_id: int
+    shop_id: uuid.UUID
+    sale_date: datetime
+    item_count: int
+    total_amount: Decimal
+    created_at:datetime
+
+class SaleItemRecord(BaseModel):
+    sale_item_id:int
+    product_id: uuid.UUID
+    product_name:str | None = None
+    sku: str | None = None
+    quantity: int
+    selling_price: Decimal
+    subtotal: Decimal
+
+class SaleDetailRecord(BaseModel):
+    sale_id: int
+    shop_id: uuid.UUID
+    sale_date: datetime
+    total_amount: Decimal
+    created_at:datetime
+    items: list[SaleItemRecord]
 
 class SalesRepositoryProtocol(Protocol):
-    def record_sale(
-        self,
-        *, # * means that all following parameters must be passed as keyword arguments
-        shop_id: uuid.UUID,
-        user_id: uuid.UUID,
-        items: list[SalesItemRequest],
-    ) -> SalesRecordResponse: ...
+    def list_sales(
+            self,
+            shop_id: uuid.UUID,
+            *,
+            start_date: datetime | None = None,
+            end_date: datetime | None = None,
+            sort_order: Literal["asc", "desc"] = "desc",
+            limit: int = 50,
+            offset: int = 0,
+    ) -> list[SaleSummaryRecord]: ...
+
+    def get_sale_detail(
+            self, shop_id: uuid.UUID, sale_id : int
+    ) -> SaleDetailRecord | None: ...
+
+class InMemorySalesRepository:
+    def __init__(self) -> None:
+        self._sales: dict[tuple[uuid.UUID, int], SaleDetailRecord] = {}
+
+    def seed_sale(self, sale: SaleDetailRecord) -> SaleDetailRecord:
+        self._sales[(sale.shop_id, sale.sale_id)] = sale
+        return sale
+
+    @staticmethod
+    def _normalize_sale_date(date: datetime) -> datetime:
+        if date.tzinfo is None or date.tzinfo.utcoffset(date) is None:
+            return date.replace(tzinfo=timezone.utc)
+        return date.astimezone(timezone.utc)
+
+    def list_sales(
+                self,
+                shop_id: uuid.UUID,
+                *,
+                start_date: datetime | None = None,
+                end_date: datetime | None = None,
+                sort_order: Literal["asc", "desc"] = "desc",
+                limit: int = 50,
+                offset: int = 0,
+        ) -> list[SaleSummaryRecord]:
+            entries = [
+                sale for (sale_shop_id, _), sale in self._sales.items()
+                if sale_shop_id == shop_id
+            ]
+            if start_date is not None:
+                norm_start= self._normalize_sale_date(start_date)
+                entries= [
+                    s for s in entries if self._normalize_sale_date(s.sale_date) >= norm_start
+                ]
+            if end_date is not None:
+                norm_end = self._normalize_sale_date(end_date)
+                entries = [
+                    s for s in entries if self._normalize_sale_date(s.sale_date) <= norm_end
+                ]
+            entries.sort(
+                key = lambda s :  (self._normalize_sale_date(s.sale_date), s.sale_id),
+                reverse = (sort_order == "desc")
+            )
+            page = entries[offset : offset + limit]
+            return[
+                SaleSummaryRecord(
+                    sale_id = s.sale_id,
+                    shop_id= s.shop_id,
+                    sale_date = s.sale_date,
+                    item_count = len(s.items),
+                    total_amount= s.total_amount,
+                    created_at= s.created_at,
+                )
+                for s in page
+            ]
+    def get_sale_detail(
+            self, shop_id : uuid.UUID, sale_id: int
+    ) -> SaleDetailRecord | None:
+        return self._sales.get((shop_id,sale_id))
+
