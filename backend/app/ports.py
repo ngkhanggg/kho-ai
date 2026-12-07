@@ -1,3 +1,5 @@
+from app.schema import SalesItemRequest, SalesRecordResponse
+
 import uuid
 from datetime import datetime, timezone
 from typing import Protocol
@@ -255,3 +257,12 @@ class InMemoryInventoryRepository:
             limit=limit,
             offset=offset,
         )
+
+class SalesRepositoryProtocol(Protocol):
+    def record_sale(
+        self,
+        *, # * means that all following parameters must be passed as keyword arguments
+        shop_id: uuid.UUID,
+        user_id: uuid.UUID,
+        items: list[SalesItemRequest],
+    ) -> SalesRecordResponse: ...
