@@ -1,0 +1,46 @@
+import { PackageOpen } from "lucide-react";
+import type { ReactNode } from "react";
+import DataTable, { type DataTableProps } from "./DataTable";
+import EmptyPage from "./EmptyPage";
+
+type DataTableSectionProps<T> = DataTableProps<T> & {
+  error: string | null;
+  empty: { title: string; description: string };
+  footer?: ReactNode; // pagination
+};
+
+// Every list page renders its table the same way:
+// error -> empty state -> table (dimmed while refetching) + footer.
+export default function DataTableSection<T>({
+  error,
+  empty,
+  footer,
+  ...table
+}: DataTableSectionProps<T>) {
+  if (error) {
+    return (
+      <p role="alert" className="text-red-600">
+        {error}
+      </p>
+    );
+  }
+
+  if (!table.loading && table.data.length === 0) {
+    return (
+      <EmptyPage
+        icon={<PackageOpen size={40} />}
+        title={empty.title}
+        description={empty.description}
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className={table.loading && table.data.length > 0 ? "opacity-60" : ""}>
+        <DataTable {...table} />
+      </div>
+      {footer}
+    </div>
+  );
+}
