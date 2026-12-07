@@ -7,8 +7,7 @@ import jwt
 from pwdlib import PasswordHash
 
 JWT_ALGORITHM = "HS256"
-# Change for easier UI testing, should change back after done. (30)
-ACCESS_TOKEN_EXPIRE_MINUTES = 600
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 password_hash = PasswordHash.recommended()
 

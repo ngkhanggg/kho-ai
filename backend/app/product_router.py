@@ -41,8 +41,11 @@ def to_item(product) -> ProductListItem:
 def list_products(
     session: Annotated[AccessSession, Depends(require_active_session)],
     db: Annotated[Session, Depends(get_db)],
+    include_inactive: bool = False,
 ) -> list[ProductListItem]:
-    products = PostgreProductRepository(db).list_products(session.shop_id)
+    products = PostgreProductRepository(db).list_products(
+        session.shop_id, include_inactive=include_inactive
+    )
     return [to_item(p) for p in products]
 
 

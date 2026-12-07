@@ -109,6 +109,10 @@ def products_in_two_shops(signed_in_products):
         "product_id": str(own_product_id),
         "product_name": "Product A",
         "sku": "SKU-A",
+        "product_category": "Groceries",
+        "description": "Original description",
+        "unit_price": "9.99",
+        "status": "ACTIVE",
     }
     return client, own_product, other_product_id
 
@@ -120,6 +124,23 @@ def test_list_products_only_returns_products_for_signed_in_shop(products_in_two_
 
     assert response.status_code == 200
     assert response.json() == [own_product]
+
+
+def test_list_products_can_include_inactive_products_from_signed_in_shop(
+    products_in_two_shops,
+):
+    client, own_product, _ = products_in_two_shops
+    product_id = own_product["product_id"]
+
+    assert client.delete(f"/api/v1/products/{product_id}").status_code == 204
+    assert client.get("/api/v1/products").json() == []
+
+    response = client.get("/api/v1/products", params={"include_inactive": True})
+
+    assert response.status_code == 200
+    assert [(item["product_id"], item["status"]) for item in response.json()] == [
+        (product_id, "INACTIVE")
+    ]
 
 
 def test_get_product_only_returns_products_for_signed_in_shop(products_in_two_shops):
