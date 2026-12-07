@@ -109,6 +109,10 @@ def products_in_two_shops(signed_in_products):
         "product_id": str(own_product_id),
         "product_name": "Product A",
         "sku": "SKU-A",
+        "product_category": "Groceries",
+        "description": "Original description",
+        "unit_price": "9.99",
+        "status": "ACTIVE",
     }
     return client, own_product, other_product_id
 
