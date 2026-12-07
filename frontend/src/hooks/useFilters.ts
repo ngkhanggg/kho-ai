@@ -1,0 +1,16 @@
+import { useState } from "react";
+import { usePageParam } from "./usePageParam";
+
+// Filter state for any table. Changing a filter always returns to page 1,
+// because the current page may not exist in the filtered result.
+export function useFilters<F extends object>(empty: F) {
+  const [filters, setFilters] = useState<F>(empty);
+  const { goTo } = usePageParam();
+
+  const update = (patch: Partial<F>) => {
+    setFilters((f) => ({ ...f, ...patch }));
+    goTo(1, { replace: true });
+  };
+
+  return { filters, update };
+}

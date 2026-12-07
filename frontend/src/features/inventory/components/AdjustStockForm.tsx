@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
-import DimmedCover from "../../../components/DimmedCover";
+import Modal from "../../../components/Modal";
+import { errorMessage, isAbortError } from "../../../lib/apiErrors";
 import type { Product } from "../../product/types/types";
-import { type ApiAdjustmentType, inventoryApi } from "../inventory";
-
+import { inventoryApi } from "../api/inventoryApi";
+import { ADJUSTMENT_LABEL, adjustmentOptions } from "../services/adjustment";
+import type { AdjustmentType } from "../types/historyTypes";
+import { Plus, Minus } from "lucide-react";
 
 type AdjustStockFormProps = {
   product: Product | null;
@@ -12,58 +15,50 @@ type AdjustStockFormProps = {
   onSaved?: () => void;
 };
 
-type AdjustType = "in" | "out" | "correction";
-
-const TYPES: { value: AdjustType; label: string }[] = [
-  { value: "in", label: "Stock In" },
-  { value: "out", label: "Stock Out" },
-  { value: "correction", label: "Stock Correction" },
-];
-
-const API_TYPE: Record<AdjustType, ApiAdjustmentType> = {
-  in: "increase",
-  out: "decrease",
-  correction: "set",
-};
-
+const MAX_DESC = 255;
 const inputClass = "w-full rounded-xl bg-surface-container-highest p-4";
+const readOnlyInputClass = "w-full rounded-xl bg-outline-variant p-4 text-on-surface-variant"
 
 export default function AdjustStockForm({ product, open, onClose, onSaved }: AdjustStockFormProps) {
   const [step, setStep] = useState<1 | 2>(1);
-  const [type, setType] = useState<AdjustType>("in");
-  const [quantity, setQuantity] = useState(0);
+  const [type, setType] = useState<AdjustmentType>("increase");
+  const [quantityText, setQuantityText] = useState("");
   const [note, setNote] = useState("");
   const [stock, setStock] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const quantity = Math.max(0, Math.floor(Number(quantityText) || 0)); // used for the calculations
+
   useEffect(() => {
     if (!open || !product) return;
-    let cancelled = false;
+    const controller = new AbortController();
     setStock(null);
     inventoryApi
-      .getStock(product.id)
-      .then((s) => !cancelled && setStock(s.stock_quantity))
-      .catch((e) => !cancelled && setError((e as Error).message));
-    return () => {
-      cancelled = true;
-    };
+      .getStock(product.id, controller.signal)
+      .then((s) => setStock(s.stock_quantity))
+      .catch((e) => {
+        if (!isAbortError(e)) setError(errorMessage(e));
+      });
+    return () => controller.abort();
   }, [open, product?.id]);
 
   const current = stock ?? 0;
-  const typeLabel = TYPES.find((t) => t.value === type)!.label;
+  const typeLabel = ADJUSTMENT_LABEL[type];
   const delta =
-    type === "in" ? quantity : type === "out" ? -quantity : quantity - current;
+    type === "increase" ? quantity : type === "decrease" ? -quantity : quantity - current;
   const resulting = current + delta;
   const valid =
     stock !== null &&
-    (type === "correction" ? quantity >= 0 : quantity > 0) &&
+    quantityText !== "" &&
+    (type === "set" ? quantity >= 0 : quantity > 0) &&
+    note !== "" &&
     resulting >= 0;
 
   function handleClose() {
     setStep(1);
-    setType("in");
-    setQuantity(0);
+    setType("increase");
+    setQuantityText("");
     setNote("");
     setError("");
     onClose();
@@ -79,14 +74,14 @@ export default function AdjustStockForm({ product, open, onClose, onSaved }: Adj
     setSaving(true);
     try {
       await inventoryApi.adjust(product.id, {
-        adjustment_type: API_TYPE[type],
+        adjustment_type: type,
         quantity,
         reason: note,
       });
       onSaved?.();
       handleClose();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setSaving(false);
     }
@@ -94,13 +89,7 @@ export default function AdjustStockForm({ product, open, onClose, onSaved }: Adj
 
   return (
     <>
-      <DimmedCover open={open} onClick={handleClose} />
-
-      <div
-        className={`fixed left-1/2 top-1/2 z-50 w-full max-w-4xl max-h-[90vh] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-surface-container-low p-8 shadow-xl transition duration-300 flex flex-col gap-8 ${
-          open ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
-        }`}
-      >
+      <Modal open={open} onClose={handleClose} size="lg" className="flex flex-col gap-8">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold">
             {step === 1 ? "Adjust Stock" : "Confirm Adjustment"}
@@ -135,24 +124,24 @@ export default function AdjustStockForm({ product, open, onClose, onSaved }: Adj
             <form onSubmit={handleNext} className="flex flex-col gap-6">
               <div className="flex flex-col gap-2">
                 <label>Product Name (read-only)</label>
-                <input className={inputClass} type="text" disabled value={product?.name ?? ""} />
+                <input className={readOnlyInputClass} type="text" disabled value={product?.name ?? ""} />
               </div>
 
               <div className="flex flex-col gap-2">
                 <label>Current Stock (read-only)</label>
-                <input className={inputClass} type="text" disabled value={stock ?? "..."} />
+                <input className={readOnlyInputClass} type="text" disabled value={stock ?? "..."} />
               </div>
 
               <div className="flex flex-col gap-2">
                 <label>Adjustment Type*</label>
                 <div className="flex gap-3">
-                  {TYPES.map((t) => (
+                  {adjustmentOptions.map((t) => (
                     <button
                       key={t.value}
                       type="button"
                       onClick={() => setType(t.value)}
                       className={`rounded-xl border px-5 py-3 ${
-                        type === t.value ? "bg-inverse-surface text-white" : ""
+                        type === t.value ? "bg-on-surface-variant text-white" : ""
                       }`}
                     >
                       {t.label}
@@ -162,49 +151,57 @@ export default function AdjustStockForm({ product, open, onClose, onSaved }: Adj
               </div>
 
               <div className="flex flex-col gap-2">
-                <label>Quantity*</label>
+                <label htmlFor="quantity">Quantity*</label>
                 <div className="flex gap-3">
                   <input
+                    id="quantity"
                     className={`${inputClass} flex-1`}
-                    type="number"
-                    min={0}
-                    step={1}
-                    value={quantity}
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={quantityText}
                     onChange={(e) =>
-                      setQuantity(Math.max(0, Math.floor(Number(e.target.value))))
+                      setQuantityText(e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, ""))
                     }
                   />
                   <button
                     type="button"
-                    onClick={() => setQuantity((q) => q + 1)}
+                    onClick={() => setQuantityText(String(quantity + 1))}
                     className="flex h-14 w-14 items-center justify-center rounded-xl border"
                   >
-                    +
+                    <Plus />
                   </button>
                   <button
                     type="button"
-                    onClick={() => setQuantity((q) => Math.max(0, q - 1))}
+                    onClick={() => setQuantityText(String(Math.max(0, quantity - 1)))}
                     className="flex h-14 w-14 items-center justify-center rounded-xl border"
                   >
-                    −
+                    <Minus />
                   </button>
                 </div>
-                <span className="text-sm">
+                <span className="text-xs">
                   {resulting < 0
                     ? "Stock can't go below 0"
-                    : type === "correction"
+                    : type === "set"
                     ? "Enter the new stock quantity"
                     : "Enter a number higher than 0"}
                 </span>
               </div>
 
               <div className="flex flex-col gap-2">
-                <label>Reason/Note</label>
-                <textarea
-                  className={`${inputClass} min-h-32 resize-none`}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                />
+                <label htmlFor="note">Reason/Note*</label>
+                <div className="relative">
+                  <textarea
+                    className={`${inputClass} min-h-32 resize-none`}
+                    id="note"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    maxLength={MAX_DESC}
+                    placeholder="Enter a description of the adjustment..."
+                    />
+                  <span className="absolute bottom-2 right-4 text-xs text-on-surface-variant">
+                    {note.length}/{MAX_DESC}
+                  </span>
+                </div>
               </div>
 
               {error && <p className="text-red-600">{error}</p>}
@@ -227,10 +224,10 @@ export default function AdjustStockForm({ product, open, onClose, onSaved }: Adj
               <span className="font-semibold">Details</span>
               <div className="grid grid-cols-[1fr_2fr] gap-x-6 gap-y-8">
                 <span>Product Name</span>
-                <span className="break-words font-medium">{product?.name}</span>
+                <span className="wrap-break-word font-medium">{product?.name}</span>
 
                 <span>Note</span>
-                <span className="break-words font-medium">{note || "—"}</span>
+                <span className="wrap-break-word font-medium">{note || "—"}</span>
               </div>
             </div>
           )}
@@ -276,7 +273,7 @@ export default function AdjustStockForm({ product, open, onClose, onSaved }: Adj
             </div>
           </>
         )}
-      </div>
+      </Modal>
     </>
   );
 }

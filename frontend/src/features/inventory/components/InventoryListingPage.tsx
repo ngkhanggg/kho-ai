@@ -1,111 +1,82 @@
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import ProductTable from "../../product/components/ProductTable";
-import { productsApi, toProduct } from "../../product/products";
-import { inventoryApi } from "../inventory";
-import type { Product } from "../../product/types/types";
+import { useMemo } from "react";
+import DataTableSection from "../../../components/DataTableSection";
+import DetailSideModal from "../../../components/DetailSideModal";
+import Pagination from "../../../components/pagination/Pagination";
+import { useFetch } from "../../../hooks/useFetch";
+import { useFilters } from "../../../hooks/useFilters";
+import { useModalTarget } from "../../../hooks/useModalTarget";
+import { usePagination } from "../../../hooks/usePagination";
+import { FilterToolbar, SelectFilter, toOptions } from "../../../components/FilterBar";
+import { inventoryApi } from "../api/inventoryApi";
+import {
+  emptyListingFilters,
+  filterListing,
+  STOCK_STATUS_OPTIONS,
+} from "../services/listingFilters";
+import type { StockedProduct } from "../types/listingTypes";
 import AdjustStockForm from "./AdjustStockForm";
-import TableControl from "../../product/components/TableControl";
+import { listingDetailFields } from "./listingDetail";
+import { listingColumns } from "./listingColumns";
 
 export default function InventoryListingPage() {
-    const [products, setProducts] = useState<Product[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [adjusting, setAdjusting] = useState<Product | null>(null);
-    const [adjustOpen, setAdjustOpen] = useState(false);
-    const [search, setSearch] = useState("");
-    const [category, setCategory] = useState("");
-    const [status, setStatus] = useState("");
-    const [, setSearchParams] = useSearchParams();
+  // Data
+  const { data, loading, error, reload } = useFetch(inventoryApi.listStocked);
+  const products = useMemo(() => data ?? [], [data]);
 
-    async function reload() {
-        try {
-            const [prods, inv] = await Promise.all([
-                productsApi.list(),
-                inventoryApi.list(),
-            ]);
-            const stockById = new Map(inv.map((i) => [i.product_id, i.stock_quantity]));
-            setProducts(
-                prods.map((p) => ({
-                    ...toProduct(p),
-                    stock: stockById.get(p.product_id) ?? 0,
-                }))
-            );
-            setError("");
-        } catch (e) {
-            setError((e as Error).message);
-        } finally {
-            setLoading(false);
-        }
-    }
+  // Filters + pagination (client-side: the API returns everything)
+  const { filters, update } = useFilters(emptyListingFilters);
+  const filtered = useMemo(() => filterListing(products, filters), [products, filters]);
+  const categoryOptions = useMemo(() => toOptions(products.map((p) => p.cat)), [products]);
+  const { items, page, totalPages, goTo } = usePagination(filtered);
 
-    useEffect(() => {
-        reload();
-    }, []);
+  // Modals
+  const view = useModalTarget<StockedProduct>();
+  const adjust = useModalTarget<StockedProduct>();
 
-    function resetPage() {
-        setSearchParams((prev) => {
-            prev.delete("page");
-            return prev;
-        });
-    }
+  return (
+    <main className="flex flex-col gap-6">
+      <FilterToolbar search={filters.search} onSearchChange={(search) => update({ search })}>
+        <SelectFilter
+          label="Category:"
+          options={categoryOptions}
+          value={filters.category}
+          onChange={(category) => update({ category })}
+        />
+        <SelectFilter
+          label="Stock Status:"
+          options={STOCK_STATUS_OPTIONS}
+          value={filters.stockStatus}
+          onChange={(stockStatus) => update({ stockStatus })}
+        />
+      </FilterToolbar>
 
-    const categoryOptions = useMemo(
-        () =>
-            [...new Set(products.map((p) => p.cat))]
-                .filter(Boolean)
-                .sort()
-                .map((c) => ({ value: c, label: c })),
-        [products]
-    );
+      <DataTableSection
+        columns={listingColumns(adjust.show)}
+        data={items}
+        getRowKey={(p) => p.id}
+        onRowClick={view.show}
+        loading={loading}
+        error={error}
+        empty={{ title: "No products found.", description: "Add a product to start tracking stock." }}
+        footer={<Pagination page={page} totalPages={totalPages} onPageChange={goTo} />}
+      />
 
-    const filtered = useMemo(() => {
-        const q = search.trim().toLowerCase();
-        return products.filter((p) => {
-            const matchSearch =
-                !q ||
-                p.name.toLowerCase().includes(q) ||
-                p.sku.toLowerCase().includes(q);
-            const matchCategory = !category || p.cat === category;
-            const matchStatus = !status || p.status.trim().toLowerCase() === status;
-            return matchSearch && matchCategory && matchStatus;
-        });
-    }, [products, search, category, status]);
+      <DetailSideModal
+        item={view.target}
+        open={view.open}
+        onClose={view.close}
+        title="Inventory Detail"
+        image={(p) => ({ src: p.img, alt: p.name })}
+        fields={listingDetailFields}
+      />
 
-    return (
-        <>
-            <div>
-                <TableControl
-                    search={search}
-                    onSearchChange={(v) => { setSearch(v); resetPage(); }}
-                    category={category}
-                    onCategoryChange={(v) => { setCategory(v); resetPage(); }}
-                    status={status}
-                    onStatusChange={(v) => { setStatus(v); resetPage(); }}
-                    categoryOptions={categoryOptions}
-                />
-
-                {error && <p className="text-red-600 my-2">{error}</p>}
-                {loading ? (
-                    <p>Loading...</p>
-                ) : (
-                    <ProductTable
-                        products={filtered}
-                        onAdjust={(product) => {
-                            setAdjusting(product);
-                            setAdjustOpen(true);
-                        }}
-                    />
-                )}
-
-                <AdjustStockForm
-                    key={adjusting?.id}
-                    product={adjusting}
-                    open={adjustOpen}
-                    onClose={() => setAdjustOpen(false)}
-                    onSaved={reload}
-                />
-            </div>
-        </>
-    );
+      <AdjustStockForm
+        key={adjust.target?.id}
+        product={adjust.target}
+        open={adjust.open}
+        onClose={adjust.close}
+        onSaved={reload}
+      />
+    </main>
+  );
 }

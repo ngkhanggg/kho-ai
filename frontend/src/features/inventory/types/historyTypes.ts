@@ -1,4 +1,3 @@
-
 export type AdjustmentType = "increase" | "decrease" | "set";
 
 export type InventoryHistoryRow = {
@@ -12,6 +11,7 @@ export type InventoryHistoryRow = {
   changed: number;
   current: number;
   dateTime: string;
+  reason: string;
 };
 
 export type HistoryFilters = {
@@ -20,3 +20,5 @@ export type HistoryFilters = {
   from: string;
   to: string;
 };
+
+export type HistoryQuery = HistoryFilters & { productId: string };

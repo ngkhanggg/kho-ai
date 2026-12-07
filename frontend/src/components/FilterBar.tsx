@@ -47,19 +47,44 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
   );
 }
 
-type Option<T extends string> = { value: T; label: string };
+export type Option<T extends string = string> = { value: T; label: string };
+
+// Unique, sorted options from any list of strings (e.g. the categories found in the data)
+export const toOptions = (values: string[]): Option[] =>
+  [...new Set(values)]
+    .filter(Boolean)
+    .sort()
+    .map((v) => ({ value: v, label: v }));
+
+// Same top bar on every list page: search on the left, the page's own filters on the right.
+export function FilterToolbar({
+  search,
+  onSearchChange,
+  children,
+}: {
+  search: string;
+  onSearchChange: (v: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-row items-center justify-between">
+      <SearchBar value={search} onChange={onSearchChange} />
+      <div className="flex flex-row gap-6">{children}</div>
+    </section>
+  );
+}
 
 export function SelectFilter<T extends string>({
   label,
   options,
   value,
   onChange,
-}: FilterProps & { options: Option<T>[] }) {
+}: FilterProps<T> & { options: Option<T>[] }) {
   const selectedLabel = options.find((o) => o.value === value)?.label ?? "All";
   return (
     <FilterShell icon={<Filter size={24} />}>
       <span>{label}</span>
-      <span className="flex-1">{selectedLabel || "All"}</span>
+      <span className="flex-1">{selectedLabel}</span>
       <ChevronDown size={20} />
       <select
         aria-label={label}

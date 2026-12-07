@@ -7,5 +7,4 @@ export interface Product {
   description: string;
   status: string;
   img: string;
-  stock?: number;
 }

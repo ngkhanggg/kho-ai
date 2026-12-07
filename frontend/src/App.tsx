@@ -40,7 +40,7 @@ export default function App() {
         >
             <Route index element={<Navigate to="listing" replace />} />
             <Route path="listing" element={<InventoryListingPage />} />
-            {/* <Route path="history" element={<InventoryHistoryPage />} /> */}
+            <Route path="history" element={<InventoryHistoryPage />} />
         </Route>
         <Route
           path="/sales"
