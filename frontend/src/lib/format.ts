@@ -7,3 +7,6 @@ export const formatDateTime = (iso: string) =>
     hour: "2-digit",
     minute: "2-digit",
   });
+
+// 67000 -> "67,000"
+export const formatNumber = (n: number) => n.toLocaleString("en-US");

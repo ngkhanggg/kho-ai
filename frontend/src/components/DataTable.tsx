@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 
 export type Column<T> = {
-  header: string;
+  header: string | ReactNode;
   render: (row: T) => ReactNode;
   className?: string;
 };
@@ -12,6 +12,7 @@ export type DataTableProps<T> = {
   data: T[];
   getRowKey: (row: T) => string | number;
   onRowClick?: (row: T) => void;
+  summary?: ReactNode[];
   loading?: boolean;
   skeletonRows?: number;
 };
@@ -21,6 +22,7 @@ export default function DataTable<T>({
   data,
   getRowKey,
   onRowClick,
+  summary,
   loading,
   skeletonRows = 10,
 }: DataTableProps<T>) {
@@ -64,6 +66,17 @@ export default function DataTable<T>({
               </tr>
             ))}
       </tbody>
+      {summary && (
+        <tfoot>
+          <tr className="bg-surface-container-high font-medium">
+            {summary.map((cell, i) => (
+              <td key={i} className="px-3 py-3">
+                {cell}
+              </td>
+            ))}
+          </tr>
+        </tfoot>
+      )}
     </table>
   );
 }
