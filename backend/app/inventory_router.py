@@ -1,4 +1,3 @@
-import uuid
 from datetime import datetime
 from typing import Annotated , Literal
 from datetime import timezone
@@ -12,6 +11,7 @@ from app.repository import PostgreInventoryRepository
 from app.schema import (
     InventoryAdjustmentResponse,
     InventoryItemResponse,
+    ProductId,
     StockAdjustmentRequest,)
 from app.sessions import AccessSession, require_active_session
 
@@ -80,7 +80,7 @@ def list_inventory(
 def list_all_stock_adjustments(
     session: Annotated[AccessSession, Depends(require_active_session)],
     repo: Annotated[InventoryRepositoryProtocol, Depends(get_inventory_repo)],
-    product_id: uuid.UUID | None = None,
+    product_id: ProductId | None = None,
     adjustment_type: Literal["increase", "decrease", "set"] | None = None,
     search: str | None = None,
     start_date: datetime | None = None,
@@ -105,7 +105,7 @@ def list_all_stock_adjustments(
 
 @router.get("/{product_id}", response_model=InventoryItemResponse)
 def get_product_inventory(
-        product_id: uuid.UUID,
+        product_id: ProductId,
     session: Annotated[AccessSession, Depends(require_active_session)],
     repo: Annotated[InventoryRepositoryProtocol, Depends(get_inventory_repo)],
 ) -> InventoryItemResponse:
@@ -129,7 +129,7 @@ def get_product_inventory(
     status_code=status.HTTP_201_CREATED,
 )
 def create_stock_adjustment(
-    product_id: uuid.UUID,
+    product_id: ProductId,
     body: StockAdjustmentRequest,
     session: Annotated[AccessSession, Depends(require_active_session)],
     repo: Annotated[InventoryRepositoryProtocol, Depends(get_inventory_repo)],
@@ -160,7 +160,7 @@ def create_stock_adjustment(
     response_model=list[InventoryAdjustmentResponse],
 )
 def list_stock_adjustments(
-    product_id: uuid.UUID,
+    product_id: ProductId,
     session: Annotated[AccessSession, Depends(require_active_session)],
     repo: Annotated[InventoryRepositoryProtocol, Depends(get_inventory_repo)],
     adjustment_type: Literal["increase", "decrease", "set"] | None = None,

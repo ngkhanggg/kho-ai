@@ -1,11 +1,11 @@
 import { api } from "../../../lib/http";
-import type { Product } from "../types/types";
+import type { Product, ProductId } from "../types/types";
 import { gMVNImageUrl } from "../../../assets/mockData";
 
 const BASE = "/api/v1/products";
 
 export type ApiProduct = {
-  product_id: string;
+  product_id: ProductId;
   product_name: string;
   sku: string;
   product_category: string;
@@ -42,7 +42,7 @@ export const productsApi = {
     return api.get<ApiProduct[]>(url, signal).then((ps) => ps.map(toProduct));
   },
   create: (data: ProductPayload) => api.post<ApiProduct>(BASE, data),
-  update: (id: string, data: Partial<ProductPayload>) =>
+  update: (id: ProductId, data: Partial<ProductPayload>) =>
     api.patch<ApiProduct>(`${BASE}/${id}`, data),
-  deactivate: (id: string) => api.delete(`${BASE}/${id}`),
+  deactivate: (id: ProductId) => api.delete(`${BASE}/${id}`),
 };

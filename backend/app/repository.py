@@ -1,8 +1,9 @@
-from datetime import datetime
-from decimal import Decimal
-from uuid import UUID, uuid4
-from typing import Literal
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
+from decimal import Decimal
+from uuid import UUID
+from typing import Literal
 
 from sqlalchemy import func, select, desc , asc, or_
 from sqlalchemy.exc import IntegrityError
@@ -106,7 +107,7 @@ class PostgreInventoryRepository:
         ]
 
     def get_by_product(
-        self, shop_id: UUID, product_id: UUID
+        self, shop_id: UUID, product_id: int
     ) -> InventoryRecord | None:
         row = self._db.scalar(
             select(InventoryItem).where(
@@ -125,7 +126,7 @@ class PostgreInventoryRepository:
     def adjust_stock(
         self,
         shop_id: UUID,
-        product_id: UUID,
+        product_id: int,
         user_id: UUID,
         adjustment_type: Literal["increase", "decrease", "set"],
         quantity: int,
@@ -175,7 +176,7 @@ class PostgreInventoryRepository:
     def stage_stock_adjustment(
         self,
         shop_id: UUID,
-        product_id: UUID,
+        product_id: int,
         user_id: UUID,
         adjustment_type: Literal["increase", "decrease", "set"],
         quantity: int,
@@ -226,7 +227,7 @@ class PostgreInventoryRepository:
         self,
         shop_id: UUID,
         *,
-        product_id: UUID | None = None,
+        product_id: int | None = None,
         adjustment_type: Literal["increase", "decrease", "set"] | None = None,
         search: str | None = None,
         start_date: datetime | None = None,
@@ -325,7 +326,7 @@ class PostgreInventoryRepository:
     def list_adjustments(
         self,
         shop_id: UUID,
-        product_id: UUID,
+        product_id: int,
         *,
         adjustment_type: Literal["increase", "decrease", "set"] | None = None,
         search: str | None = None,
@@ -359,7 +360,7 @@ class PostgreInventoryRepository:
         self,
         shop_id: UUID,
         *,
-        product_id: UUID | None = None,
+        product_id: int | None = None,
         adjustment_type: Literal["increase", "decrease", "set"] | None = None,
         search: str | None = None,
         start_date: datetime | None = None,
@@ -393,7 +394,7 @@ class PostgreProductRepository:
         statement = statement.order_by(Product.product_name, Product.product_id)
         return list(self._db.scalars(statement))
 
-    def get_product(self, shop_id: UUID, product_id: UUID) -> Product | None:
+    def get_product(self, shop_id: UUID, product_id: int) -> Product | None:
         statement = (
             select(Product)
             .where(
@@ -412,7 +413,6 @@ class PostgreProductRepository:
         unit_price: Decimal
     ) -> Product:
         new_product = Product(
-            product_id=uuid4(),
             shop_id=shop_id,
             product_name=product_name.strip(),
             sku=sku.strip(),
@@ -420,20 +420,23 @@ class PostgreProductRepository:
             description=description.strip() if description else None,
             unit_price=unit_price
         )
-        inventory_item = InventoryItem(
-            product_id=new_product.product_id,
-            shop_id=shop_id,
-            stock_quantity=0,
-        )
-        self._db.add_all([new_product, inventory_item])
-        self._commit_product()
+        with self._save_product():
+            self._db.add(new_product)
+            self._db.flush()
+            self._db.add(
+                InventoryItem(
+                    product_id=new_product.product_id,
+                    shop_id=shop_id,
+                    stock_quantity=0,
+                )
+            )
         self._db.refresh(new_product)
         return new_product
 
     def update_product(
         self,
         shop_id: UUID,
-        product_id: UUID,
+        product_id: int,
         product_name: str | None = None,
         sku: str | None = None,
         product_category: str | None = None,
@@ -446,22 +449,21 @@ class PostgreProductRepository:
         if product is None:
             return None
 
-        if product_name is not None:
-            product.product_name = product_name.strip()
-        if sku is not None:
-            product.sku = sku.strip()
-        if product_category is not None:
-            product.product_category = product_category.strip()
-        if update_description or description is not None:
-            product.description = description.strip() if description else None
-        if unit_price is not None:
-            product.unit_price = unit_price
-
-        self._commit_product()
+        with self._save_product():
+            if product_name is not None:
+                product.product_name = product_name.strip()
+            if sku is not None:
+                product.sku = sku.strip()
+            if product_category is not None:
+                product.product_category = product_category.strip()
+            if update_description or description is not None:
+                product.description = description.strip() if description else None
+            if unit_price is not None:
+                product.unit_price = unit_price
         self._db.refresh(product)
         return product
 
-    def deactivate_product(self, shop_id: UUID, product_id: UUID) -> bool:
+    def deactivate_product(self, shop_id: UUID, product_id: int) -> bool:
             product = self.get_product(shop_id, product_id)
             if product is None:
                 return False
@@ -470,11 +472,15 @@ class PostgreProductRepository:
             self._db.commit()
             return True
 
-    def _commit_product(self) -> None:
+    @contextmanager
+    def _save_product(self) -> Iterator[None]:
         try:
+            yield
             self._db.commit()
-        except IntegrityError as exc:
+        except Exception as exc:
             self._db.rollback()
+            if not isinstance(exc, IntegrityError):
+                raise
 
             postgres_constraint = getattr(
                 getattr(exc.orig, "diag", None), "constraint_name", None

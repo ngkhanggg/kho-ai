@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 from datetime import datetime, timedelta, timezone
-from uuid import uuid4, UUID
+from uuid import uuid4
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from decimal import Decimal
@@ -75,8 +75,8 @@ def test_list_products_returns_empty_list_for_new_shop(signed_in_products):
 def products_in_two_shops(signed_in_products):
     client, engine, shop_id = signed_in_products
     other_shop_id = uuid4()
-    own_product_id = uuid4()
-    other_product_id = uuid4()
+    own_product_id = 9007199254740993
+    other_product_id = 9223372036854775807
 
     with Session(engine) as db:
         db.add_all([
@@ -151,7 +151,9 @@ def test_get_product_only_returns_products_for_signed_in_shop(products_in_two_sh
     assert response.status_code == 200
     assert response.json() == own_product
     assert client.get(f"/api/v1/products/{other_product_id}").status_code == 404
-    assert client.get(f"/api/v1/products/{uuid4()}").status_code == 404
+    assert client.get("/api/v1/products/3").status_code == 404
+    assert client.get("/api/v1/products/9223372036854775808").status_code == 422
+    assert client.get(f"/api/v1/products/{uuid4()}").status_code == 422
 
 def test_create_product_request_sku_and_price():
     product = CreateProductRequest(
@@ -208,7 +210,7 @@ def test_create_product_saves_product_for_signed_in_shop(signed_in_products):
     )
 
     assert response.status_code == 201
-    product_id = UUID(response.json()["product_id"])
+    product_id = int(response.json()["product_id"])
 
     with Session(engine) as db:
         saved_product = db.get(Product, product_id)
@@ -322,7 +324,7 @@ def test_update_product_description(
 ):
     client, own_product, _ = products_in_two_shops
     _, engine, _ = signed_in_products
-    product_id = UUID(own_product["product_id"])
+    product_id = int(own_product["product_id"])
 
     response = client.patch(f"/api/v1/products/{product_id}", json=payload)
 
@@ -338,7 +340,7 @@ def test_deactivate_product_hides_it_from_the_list(
 ):
     client, own_product, _ = products_in_two_shops
     _, engine, _ = signed_in_products
-    product_id = UUID(own_product["product_id"])
+    product_id = int(own_product["product_id"])
 
     before = client.get("/api/v1/products")
     assert before.status_code == 200

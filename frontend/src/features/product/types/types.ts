@@ -1,5 +1,8 @@
+// The API represents PostgreSQL BIGINT product IDs as decimal strings.
+export type ProductId = `${bigint}`;
+
 export interface Product {
-  id: string;
+  id: ProductId;
   name: string;
   sku: string;
   cat: string;

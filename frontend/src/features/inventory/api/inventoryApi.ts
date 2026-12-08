@@ -1,14 +1,15 @@
 import { api } from "../../../lib/http";
 import { productsApi } from "../../product/api/productsApi";
+import type { ProductId } from "../../product/types/types";
 import { gMVNImageUrl } from "../../../assets/mockData";
 import type { AdjustmentType, HistoryQuery } from "../types/historyTypes";
-import type { HistoryFilters, InventoryHistoryRow } from "../types/historyTypes";
+import type { InventoryHistoryRow } from "../types/historyTypes";
 import type { StockedProduct } from "../types/listingTypes";
 
 const BASE = "/api/v1/inventory";
 
 type ApiInventoryItem = {
-  product_id: string;
+  product_id: ProductId;
   shop_id: string;
   stock_quantity: number;
   updated_at: string;
@@ -16,7 +17,7 @@ type ApiInventoryItem = {
 
 type ApiAdjustment = {
   adjustment_id: string;
-  product_id: string;
+  product_id: ProductId;
   product_name: string | null;
   sku: string | null;
   adjustment_type: AdjustmentType;
@@ -50,10 +51,10 @@ function toHistoryRow(a: ApiAdjustment): InventoryHistoryRow {
 }
 
 export const inventoryApi = {
-  getStock: (productId: string, signal?: AbortSignal) =>
+  getStock: (productId: ProductId, signal?: AbortSignal) =>
     api.get<ApiInventoryItem>(`${BASE}/${productId}`, signal),
 
-  adjust: (productId: string, data: AdjustmentPayload) =>
+  adjust: (productId: ProductId, data: AdjustmentPayload) =>
     api.post<unknown>(`${BASE}/${productId}/adjustments`, data),
 
   // The listing page: every product joined with its stock level
@@ -79,7 +80,13 @@ export const inventoryApi = {
       limit: String(pageSize + 1),
       offset: String((page - 1) * pageSize),
     });
-    if (f.productId) query.set("product_id", f.productId);
+    if (f.productId) {
+      if (!/^[1-9][0-9]{0,18}$/.test(f.productId) ||
+          BigInt(f.productId) > 9223372036854775807n) {
+        throw new Error("This product link is invalid. Open the product's history from the inventory list.");
+      }
+      query.set("product_id", f.productId);
+    }
     if (f.search.trim()) query.set("search", f.search.trim());
     if (f.type) query.set("adjustment_type", f.type);
     if (f.from) query.set("start_date", new Date(`${f.from}T00:00:00`).toISOString());

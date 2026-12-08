@@ -1,5 +1,4 @@
 from typing import Annotated
-from uuid import UUID
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -10,13 +9,13 @@ from app.sessions import AccessSession, require_active_session
 from app.db import get_db
 from app.repository import PostgreProductRepository, DuplicateProductSKUError
 
-from app.schema import CreateProductRequest, UpdateProductRequest
+from app.schema import CreateProductRequest, ProductId, UpdateProductRequest
 
 router = APIRouter(prefix="/api/v1/products", tags=["products"])
 
 
 class ProductListItem(BaseModel):
-    product_id: UUID
+    product_id: ProductId
     product_name: str
     sku: str
     product_category: str
@@ -51,7 +50,7 @@ def list_products(
 
 @router.get("/{product_id}")
 def get_product(
-    product_id: UUID,
+    product_id: ProductId,
     session: Annotated[AccessSession, Depends(require_active_session)],
     db: Annotated[Session, Depends(get_db)],
 ) -> ProductListItem:
@@ -90,7 +89,7 @@ def create_product(
 
 @router.patch("/{product_id}")
 def update_product(
-    product_id: UUID,
+    product_id: ProductId,
     payload: UpdateProductRequest,
     session: Annotated[AccessSession, Depends(require_active_session)],
     db: Annotated[Session, Depends(get_db)],
@@ -123,7 +122,7 @@ def update_product(
 
 @router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
 def deactivate_product(
-    product_id: UUID,
+    product_id: ProductId,
     session: Annotated[AccessSession, Depends(require_active_session)],
     db: Annotated[Session, Depends(get_db)],
 ) -> Response:

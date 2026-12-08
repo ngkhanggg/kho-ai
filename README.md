@@ -116,7 +116,7 @@ Choose an option:
    in the demo shop, including manual edits. The demo account and shop remain
    available.
 
-Both import options read `products.parquet`, `inventory.parquet`, and
+Both import options read `products_v2.parquet`, `inventory.parquet`, and
 `inventory_transactions.parquet` directly from the repository's `data/processed/`
 folder, which Compose mounts read-only. The importer creates the demo account
 and shop as needed, validates them, and skips SKUs already in that shop. Sign
@@ -136,6 +136,26 @@ the PostgreSQL client. The `shop_id` printed by the command identifies the demo 
 `GET /api/v1/inventory/{product_id}/adjustments` shows the imported history with
 `user_id: null`. New adjustments made through the app include the signed-in
 user's ID.
+
+### Product IDs
+
+PostgreSQL generates product IDs with a `BIGINT` identity column. The products,
+inventory, and sales APIs use decimal strings for `product_id`, including in
+sales request items, so JavaScript clients can preserve the full range. Send
+the same digits in path or query parameters, such as
+`GET /api/v1/inventory/123` or
+`GET /api/v1/inventory/adjustments?product_id=123`.
+
+Migration `6a3fe91c0218` assigns one new ID per legacy UUID and applies it to
+products, stock records, adjustment history, and sale items in one transaction.
+Run it during a maintenance window because it locks and rewrites those tables.
+Deploy the updated API and clients together, and recreate any saved product
+links with the new IDs. A downgrade preserves the relationships with newly
+generated UUIDs. Restoring a pre-migration database backup also restores the
+original UUID values.
+
+The Parquet importer matches records by SKU and uses the IDs returned by
+PostgreSQL when inserting stock and history.
 
 ### Inventory transactions
 

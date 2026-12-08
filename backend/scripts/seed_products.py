@@ -11,7 +11,7 @@ from app.models import Product
 
 def seed_products(
     db: Session, shop_id: UUID, products: Table, *, batch_size: int
-) -> Iterator[dict[str, UUID]]:
+) -> Iterator[dict[str, int]]:
     existing_skus = set(db.scalars(select(Product.sku).where(Product.shop_id == shop_id)))
     for batch in products.to_batches(max_chunksize=batch_size):
         rows = [

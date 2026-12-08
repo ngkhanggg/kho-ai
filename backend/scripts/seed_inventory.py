@@ -16,7 +16,7 @@ TRANSACTION_TYPES = {
 
 
 def seed_stock(
-    db: Session, shop_id: UUID, product_ids: dict[str, UUID], stock_by_sku: dict[str, int]
+    db: Session, shop_id: UUID, product_ids: dict[str, int], stock_by_sku: dict[str, int]
 ) -> None:
     db.execute(
         insert(InventoryItem),
@@ -34,7 +34,7 @@ def seed_stock(
 def seed_history(
     db: Session,
     shop_id: UUID,
-    product_ids: dict[str, UUID],
+    product_ids: dict[str, int],
     history_batches: Iterable[RecordBatch],
 ) -> int:
     if not product_ids:

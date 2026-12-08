@@ -47,14 +47,14 @@ class InMemoryUserRepository:
         self._users_by_email[normalized] = record
         return record
 class InventoryRecord(BaseModel):
-        product_id: uuid.UUID
+        product_id: int
         shop_id: uuid.UUID
         stock_quantity: int
         updated_at: datetime
 
 class InventoryAdjustmentRecord(BaseModel):
     adjustment_id:uuid.UUID
-    product_id: uuid.UUID
+    product_id: int
     shop_id: uuid.UUID
     user_id: uuid.UUID | None = None
     user_name: str | None = None
@@ -70,12 +70,12 @@ class InventoryAdjustmentRecord(BaseModel):
 class InventoryRepositoryProtocol(Protocol):
     def list_by_shop(self, shop_id: uuid.UUID) -> list[InventoryRecord]: ...
     def get_by_product(
-        self, shop_id: uuid.UUID, product_id: uuid.UUID
+        self, shop_id: uuid.UUID, product_id: int
     ) -> InventoryRecord | None: ...
     def adjust_stock(
         self,
         shop_id: uuid.UUID,
-        product_id: uuid.UUID,
+        product_id: int,
         user_id: uuid.UUID,
         adjustment_type: Literal["increase", "decrease", "set"],
         quantity: int,
@@ -84,7 +84,7 @@ class InventoryRepositoryProtocol(Protocol):
     def list_adjustments(
         self,
         shop_id: uuid.UUID,
-        product_id: uuid.UUID,
+        product_id: int,
         *,
         adjustment_type: Literal["increase", "decrease", "set"] | None = None,
         search: str | None = None,
@@ -98,7 +98,7 @@ class InventoryRepositoryProtocol(Protocol):
         self,
         shop_id: uuid.UUID,
         *,
-        product_id: uuid.UUID | None = None,
+        product_id: int | None = None,
         adjustment_type: Literal["increase", "decrease", "set"] | None = None,
         search: str | None = None,
         start_date: datetime | None = None,
@@ -110,10 +110,10 @@ class InventoryRepositoryProtocol(Protocol):
 
 class InMemoryInventoryRepository:
     def __init__(self) -> None:
-        self._items: dict[tuple[uuid.UUID, uuid.UUID],InventoryRecord] = {}
-        self._adjustments: dict[tuple[uuid.UUID, uuid.UUID], list[InventoryAdjustmentRecord]] = {}
+        self._items: dict[tuple[uuid.UUID, int],InventoryRecord] = {}
+        self._adjustments: dict[tuple[uuid.UUID, int], list[InventoryAdjustmentRecord]] = {}
 
-    def seed_product(self, shop_id: uuid.UUID, product_id: uuid.UUID, stock_quantity: int=0) -> InventoryRecord:
+    def seed_product(self, shop_id: uuid.UUID, product_id: int, stock_quantity: int=0) -> InventoryRecord:
         if stock_quantity < 0:
             raise ValueError("Please enter a valid non-negative quantity.")
         now = datetime.now(timezone.utc)
@@ -132,12 +132,12 @@ class InMemoryInventoryRepository:
             item for (item_shop_id, _), item in self._items.items()
             if item_shop_id == shop_id
         ]
-    def get_by_product(self,shop_id:uuid.UUID, product_id:uuid.UUID) -> InventoryRecord | None:
+    def get_by_product(self,shop_id:uuid.UUID, product_id:int) -> InventoryRecord | None:
         return self._items.get((shop_id, product_id))
     def adjust_stock (
             self,
             shop_id: uuid.UUID,
-            product_id: uuid.UUID,
+            product_id: int,
             user_id: uuid.UUID,
             adjustment_type: Literal["increase", "decrease", "set"],
             quantity: int,
@@ -207,7 +207,7 @@ class InMemoryInventoryRepository:
     def list_adjustments(
        self,
         shop_id: uuid.UUID,
-        product_id: uuid.UUID,
+        product_id: int,
         *,
         adjustment_type: Literal["increase", "decrease", "set"] | None = None,
         search: str | None = None,
@@ -233,7 +233,7 @@ class InMemoryInventoryRepository:
         self,
         shop_id: uuid.UUID,
         *,
-        product_id: uuid.UUID | None = None,
+        product_id: int | None = None,
         adjustment_type: Literal["increase", "decrease", "set"] | None = None,
         search: str | None = None,
         start_date: datetime | None = None,
@@ -269,7 +269,7 @@ class SaleSummaryRecord(BaseModel):
 
 class SaleItemRecord(BaseModel):
     sale_item_id:int
-    product_id: uuid.UUID
+    product_id: int
     product_name:str | None = None
     sku: str | None = None
     quantity: int

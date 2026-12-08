@@ -20,7 +20,7 @@ def inventory_ctx():
     repo = InMemoryInventoryRepository()
     shop_id = uuid.uuid4()
     user_id = uuid.uuid4()
-    product_id = uuid.uuid4()
+    product_id = 1
     repo.seed_product(shop_id=shop_id, product_id=product_id, stock_quantity=10)
 
     session = AccessSession(
@@ -42,7 +42,7 @@ def inventory_ctx():
 
 def test_list_and_get_inventory_for_shop(inventory_ctx):
     client, repo, _, product_id = inventory_ctx
-    other_shop_product = uuid.uuid4()
+    other_shop_product = 2
     repo.seed_product(shop_id=uuid.uuid4(), product_id=other_shop_product, stock_quantity=50)
 
     list_res = client.get("/api/v1/inventory")
@@ -63,7 +63,7 @@ def test_list_and_get_inventory_for_shop(inventory_ctx):
 def test_seed_rejects_negative_stock():
     repo = InMemoryInventoryRepository()
     with pytest.raises(ValueError, match="negative"):
-        repo.seed_product(shop_id=uuid.uuid4(), product_id=uuid.uuid4(), stock_quantity=-1)
+        repo.seed_product(shop_id=uuid.uuid4(), product_id=1, stock_quantity=-1)
 
 
 def test_read_inventory_with_default_repository(tmp_path, monkeypatch):
@@ -72,7 +72,7 @@ def test_read_inventory_with_default_repository(tmp_path, monkeypatch):
     Base.metadata.create_all(engine)
 
     shop_id, other_shop_id = uuid.uuid4(), uuid.uuid4()
-    product_id, other_product_id = uuid.uuid4(), uuid.uuid4()
+    product_id, other_product_id = 1, 2
 
     with Session(engine) as db:
         db.add_all([
@@ -183,7 +183,7 @@ def test_default_repository_adjust_stock_and_list_history():
 
     shop_id = uuid.uuid4()
     user_id = uuid.uuid4()
-    product_id = uuid.uuid4()
+    product_id = 1
     now = datetime.now(timezone.utc)
 
     with Session(engine) as seed_session:
@@ -289,7 +289,7 @@ def test_default_repository_adjust_stock_and_list_history():
             assert set_res.json()["quantity_change"] == 8
 
             # Verify missing product returns 404 on both routes
-            missing_id = uuid.uuid4()
+            missing_id = 2
             assert (
                 client.post(
                     f"/api/v1/inventory/{missing_id}/adjustments",
@@ -345,9 +345,9 @@ def test_khoai_48_shop_and_product_history_filters_and_sorting():
     other_shop_id = uuid.uuid4()
     user_id = uuid.uuid4()
     other_user_id = uuid.uuid4()
-    coffee_id = uuid.uuid4()
-    tea_id = uuid.uuid4()
-    other_prod_id = uuid.uuid4()
+    coffee_id = 1
+    tea_id = 2
+    other_prod_id = 3
 
     t1 = datetime(2026, 11, 25, 10, 0, tzinfo=timezone.utc)
     t2 = datetime(2026, 11, 27, 10, 0, tzinfo=timezone.utc)
@@ -560,7 +560,7 @@ def test_khoai_48_shop_and_product_history_filters_and_sorting():
             assert prod_res.json()[0]["quantity_change"] == -5
 
             assert (
-                client.get(f"/api/v1/inventory/{uuid.uuid4()}/adjustments").status_code
+                client.get("/api/v1/inventory/999/adjustments").status_code
                 == 404
             )
     finally:
@@ -584,7 +584,7 @@ def test_khoai_48_review_edge_cases():
 
     shop_id = uuid.uuid4()
     user_id = uuid.uuid4()
-    product_id = uuid.uuid4()
+    product_id = 1
 
     shared_ts = datetime(2026, 11, 27, 12, 0, tzinfo=timezone.utc)
     older_ts = datetime(2026, 11, 25, 8, 0, tzinfo=timezone.utc)

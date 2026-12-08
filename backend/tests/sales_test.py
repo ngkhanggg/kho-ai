@@ -32,9 +32,9 @@ def test_sales_history_list_detail_and_filters():
     shop_id = uuid.uuid4()
     other_shop_id = uuid.uuid4()
     user_id = uuid.uuid4()
-    coffee_id = uuid.uuid4()
-    tea_id = uuid.uuid4()
-    other_prod_id = uuid.uuid4()
+    coffee_id = 1
+    tea_id = 2
+    other_prod_id = 3
 
     d1 = datetime(2026, 12, 1, 9, 30, tzinfo=timezone.utc)
     d2 = datetime(2026, 12, 4, 15, 0, tzinfo=timezone.utc)

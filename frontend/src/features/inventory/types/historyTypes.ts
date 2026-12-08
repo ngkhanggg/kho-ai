@@ -1,8 +1,10 @@
+import type { ProductId } from "../../product/types/types";
+
 export type AdjustmentType = "increase" | "decrease" | "set";
 
 export type InventoryHistoryRow = {
   id: string;
-  productId: string;
+  productId: ProductId;
   productName: string;
   imageUrl: string;
   sku: string;

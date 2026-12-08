@@ -3,9 +3,11 @@ from decimal import Decimal
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Identity,
     Index,
     Integer,
     Numeric,
@@ -64,7 +66,7 @@ class InventoryItem(Base):
         CheckConstraint("stock_quantity >= 0", name="ck_inventory_items_non_negative_stock"),
     )
 
-    product_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    product_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
     shop_id: Mapped[UUID] = mapped_column(
         ForeignKey("shops.shop_id", ondelete="CASCADE"),
         nullable=False,
@@ -99,7 +101,7 @@ class InventoryAdjustment(Base):
     adjustment_id: Mapped[UUID] = mapped_column(
         primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")
     )
-    product_id: Mapped[UUID] = mapped_column(
+    product_id: Mapped[int] = mapped_column(
         ForeignKey("inventory_items.product_id", ondelete="CASCADE"),
         nullable=False,
     )
@@ -128,7 +130,9 @@ class Product(Base):
         UniqueConstraint("shop_id", "sku", name="uq_products_shop_id_sku"),
     )
 
-    product_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    product_id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"), Identity(), primary_key=True
+    )
     shop_id: Mapped[UUID] = mapped_column(
         ForeignKey("shops.shop_id"), index=True
     )
@@ -171,7 +175,7 @@ class SaleItem(Base):
 
     sale_item_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     sale_id: Mapped[int] = mapped_column(ForeignKey("sales_records.sale_id"), nullable=False, index=True)
-    product_id: Mapped[UUID] = mapped_column(ForeignKey("products.product_id"), nullable=False, index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.product_id"), nullable=False, index=True)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     selling_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)

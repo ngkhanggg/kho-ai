@@ -35,7 +35,7 @@ def sales_ctx(tmp_path, monkeypatch):
         # Seed the database with a shop, user, and product
         shop_id = uuid.uuid4()
         user_id = uuid.uuid4()
-        product_id = uuid.UUID(int=1)  # Use a fixed UUID for the product for consistency in tests
+        product_id = 9007199254740993
 
         # Create a session for the user
         with Session(engine) as db:
@@ -102,7 +102,7 @@ def test_record_sale_requires_authentication():
             json={
                 "items": [
                         {
-                            "product_id": str(uuid.uuid4()),
+                            "product_id": "1",
                             "quantity": 1,
                             "selling_price": "12500.00",
                         }
@@ -176,7 +176,7 @@ def test_sale_rolls_back_when_second_product_has_insufficient_stock(sales_ctx):
 
     # Seed product B with the same shop, and then
     # attempt to record a sale with product A and product B, where product B has insufficient stock.
-    product_id2 = uuid.UUID(int=2)  # Use a fixed UUID for product B for consistency in tests
+    product_id2 = 2
     with Session(engine) as db:
         # Create product B with a stock quantity of 3
         db.add(
@@ -237,7 +237,7 @@ def test_record_sale_deducts_stock_and_record_history_for_each_product(sales_ctx
     client, engine, shop_id, product_id1 = sales_ctx
 
     # Seed product B with the same shop
-    product_id2 = uuid.UUID(int=2)  # Use a fixed UUID for product B for consistency in tests
+    product_id2 = 2
     with Session(engine) as db:
         # Create product B with a stock quantity of 5
         db.add(
@@ -327,7 +327,7 @@ def test_record_sale_rolls_back_on_inventory_adjustment_error(sales_ctx, monkeyp
     client, engine, shop_id, product_id1 = sales_ctx
 
     # Seed product B with the same shop
-    product_id2 = uuid.UUID(int=2)  # Use a fixed UUID for product B for consistency in tests
+    product_id2 = 2
     with Session(engine) as db:
         # Create product B with a stock quantity of 5
         db.add(

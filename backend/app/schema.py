@@ -1,12 +1,15 @@
 from decimal import Decimal
+import re
 import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import (
     BaseModel,
+    BeforeValidator,
     EmailStr,
     Field,
+    PlainSerializer,
     StringConstraints,
     ValidatorFunctionWrapHandler,
     WrapValidator,
@@ -28,6 +31,27 @@ BoundedEmail = Annotated[
     EmailStr,
     StringConstraints(max_length=254),
     WrapValidator(_validate_and_normalize_email),
+]
+
+
+_PRODUCT_ID_PATTERN = r"^[1-9][0-9]{0,18}$"
+_ProductIdText = Annotated[str, StringConstraints(pattern=_PRODUCT_ID_PATTERN)]
+
+
+def _parse_product_id(value: object) -> object:
+    if isinstance(value, str):
+        if re.fullmatch(_PRODUCT_ID_PATTERN, value) is None:
+            raise ValueError("Product ID must be a positive decimal string.")
+        return int(value)
+    return value
+
+
+# JSON uses strings so JavaScript can round-trip the full PostgreSQL BIGINT range.
+ProductId = Annotated[
+    int,
+    Field(strict=True, gt=0, le=9223372036854775807),
+    BeforeValidator(_parse_product_id, json_schema_input_type=_ProductIdText),
+    PlainSerializer(str, return_type=_ProductIdText, when_used="json"),
 ]
 
 
@@ -96,14 +120,14 @@ class StockAdjustmentRequest(BaseModel):
         return self
 
 class InventoryItemResponse(BaseModel):
-    product_id: uuid.UUID
+    product_id: ProductId
     shop_id: uuid.UUID
     stock_quantity: int
     updated_at: datetime
 
 class InventoryAdjustmentResponse(BaseModel):
     adjustment_id:uuid.UUID
-    product_id: uuid.UUID
+    product_id: ProductId
     shop_id: uuid.UUID
     user_id: uuid.UUID | None = None
     user_name: str | None = None
@@ -161,7 +185,7 @@ class SaleSummaryResponse(BaseModel):
 
 class SaleItemResponse(BaseModel):
     sale_item_id:int
-    product_id: uuid.UUID
+    product_id: ProductId
     product_name:str | None = None
     sku: str | None = None
     quantity: int
@@ -177,7 +201,7 @@ class SaleDetailResponse(BaseModel):
     items: list[SaleItemResponse]
     
 class SalesItemRequest(BaseModel):
-    product_id: uuid.UUID
+    product_id: ProductId
     quantity: int = Field(..., gt=0)
     selling_price: Decimal = Field(..., ge=0, max_digits=12, decimal_places=2)
 
