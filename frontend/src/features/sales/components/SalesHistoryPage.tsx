@@ -3,6 +3,9 @@ import ButtonWithIcon from "../../../components/ButtonWithIcon";
 import ButtonWithoutIcon from "../../../components/ButtonWithoutIcon";
 import ClearFilter from "../../../components/ClearFilter";
 import BackArrow from "../../../components/BackArrow";
+import FailToast from "../../../components/toast/FailToast";
+import SuccessToast from "../../../components/toast/SuccessToast";
+import WarningToast from "../../../components/toast/WarningToast";
 
 export default function SalesHistoryPage() {
     return(
@@ -21,6 +24,12 @@ export default function SalesHistoryPage() {
             <div className="flex gap-4">
                 <ClearFilter/>
                 <BackArrow/>
+            </div>
+            
+            <div>
+                <FailToast description="Product failed to create" />
+                <SuccessToast description="Product create successfully" />
+                <WarningToast description="Product Warning Sigma" />
             </div>
         </>
     )
