@@ -1,36 +1,101 @@
-import { Plus } from "lucide-react";
-import ButtonWithIcon from "../../../components/ButtonWithIcon";
-import ButtonWithoutIcon from "../../../components/ButtonWithoutIcon";
+import DataTableSection from "../../../components/DataTableSection";
+import { DateFilter } from "../../../components/FilterBar";
 import ClearFilter from "../../../components/ClearFilter";
-import BackArrow from "../../../components/BackArrow";
-import FailToast from "../../../components/toast/FailToast";
-import SuccessToast from "../../../components/toast/SuccessToast";
-import WarningToast from "../../../components/toast/WarningToast";
+import Pagination from "../../../components/pagination/Pagination";
+import { useFilters } from "../../../hooks/useFilters";
+import { usePageParam } from "../../../hooks/usePageParam";
+import { useSalesHistory } from "../hooks/useSalesHistory";
+import { emptySalesHistoryQuery } from "../services/historyFilters";
+import { historyColumns } from "./salesHistoryColumns";
+import { Link, useNavigate } from "react-router-dom";
+import ButtonWithoutIcon from "../../../components/ButtonWithoutIcon";
+import { isReversedRange } from "../../../lib/dateRange";
+import { useToast } from "../../../components/toast/useToast";
+import { useEffect } from "react";
+
+const PAGE_SIZE = 10;
 
 export default function SalesHistoryPage() {
-    return(
-        <>
-            <div>
-                <ButtonWithoutIcon buttonStyle="button-primary"/>
-                <ButtonWithIcon icon={<Plus/>} buttonStyle="button-primary"/>
-                <ButtonWithIcon icon={<Plus/>} buttonStyle="button-disabled" />
-                <ButtonWithoutIcon buttonStyle="button-small"/>
-                <ButtonWithoutIcon buttonStyle="button-error"/>
-                <ButtonWithoutIcon buttonStyle="button-hollowed"/>
-                <ButtonWithoutIcon buttonStyle="button-filled"/>
+  const { filters, update, reset, isDirty } = useFilters(
+    emptySalesHistoryQuery,
+  );
+  const { page, goTo } = usePageParam();
 
-            </div>
+  // Server-side filtering + pagination: the backend returns one page at a time
+  const { rows, hasNext, loading, error } = useSalesHistory(
+    filters,
+    page,
+    PAGE_SIZE,
+  );
 
-            <div className="flex gap-4">
-                <ClearFilter/>
-                <BackArrow/>
-            </div>
-            
-            <div>
-                <FailToast description="Product failed to create" />
-                <SuccessToast description="Product create successfully" />
-                <WarningToast description="Product Warning Sigma" />
-            </div>
-        </>
-    )
+  //   Guard Date filters: FROM date can't be after TO date
+  const toast = useToast();
+  const changeFrom = (from: string) => {
+    if (isReversedRange(from, filters.to)) {
+      toast.warning("Start date can't be after end date.");
+      return;
+    };
+    update({ from });
+  };
+
+  const changeTo = (to: string) => {
+    if (isReversedRange(filters.from, to)) {
+      toast.warning("End date can't be before start date.");
+      return;
+    };
+    update({ to });
+  };
+
+  const pastEnd = !loading && !error && rows.length === 0 && page > 1;
+  useEffect(() => {
+    if (pastEnd) goTo(1, { replace: true });
+  }, [pastEnd, goTo]);
+
+  const navigate = useNavigate();
+
+  return (
+    <main className="flex flex-col gap-6">
+      <div className="flex justify-end gap-4">
+        {isDirty && <ClearFilter onClick={reset} />}
+        <DateFilter
+          label="From: "
+          value={filters.from}
+          onChange={changeFrom}
+        />
+        <DateFilter
+          label="To: "
+          value={filters.to}
+          onChange={changeTo}
+        />
+      </div>
+
+      <DataTableSection
+        columns={historyColumns}
+        data={rows}
+        getRowKey={(r) => r.id}
+        onRowClick={(r) => navigate(`/sales/history/${r.id}`)}
+        loading={loading || pastEnd}
+        error={error}
+        skeletonRows={PAGE_SIZE}
+        empty={
+          isDirty
+            ? {
+                title: "No transactions match your filters",
+                description: "Try a different date range.",
+                action: (
+                    <ButtonWithoutIcon text="Clear Filters" buttonStyle="button-primary" onClick={reset} />
+                ),
+              }
+            : {
+                title: "No sales recorded yet",
+                description: "Record your first sale to see it here.",
+                action: <Link to="/sales/recording" className="button-primary">Record a sale</Link>,
+              }
+        }
+        footer={
+          <Pagination page={page} hasNext={hasNext} onPageChange={goTo} />
+        }
+      />
+    </main>
+  );
 }

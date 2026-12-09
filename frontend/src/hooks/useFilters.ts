@@ -19,7 +19,7 @@ export function useFilters<F extends object>(empty: F) {
 
   // Object: filter object
   const isDirty = (Object.keys(empty) as (keyof F)[]).some(
-    (key) => filters[key] != empty[key],
+    (key) => filters[key] !== empty[key],
   );
 
   return { filters, update, reset, isDirty };

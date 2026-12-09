@@ -1,4 +1,4 @@
-export default function SalesRecordPage() {
+export default function SalesRecordingPage() {
     return(
         <>
             <h1>Sale-Record</h1>

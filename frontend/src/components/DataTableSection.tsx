@@ -1,4 +1,4 @@
-import { PackageOpen } from "lucide-react";
+import { PackageOpen, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import DataTable, { type DataTableProps } from "./DataTable";
 import EmptyPage from "./EmptyPage";
@@ -19,13 +19,15 @@ export default function DataTableSection<T>({
 }: DataTableSectionProps<T>) {
   if (error) {
     return (
-      <p role="alert" className="text-red-600">
-        {error}
-      </p>
+      <EmptyPage
+        icon={<TriangleAlert size={40} />}
+        title="Couldn't load the data"
+        description={error}
+      />
     );
   }
 
-  if (!table.loading && table.data.length === 0) {
+  if (!table.loading && table.data?.length === 0) {
     return (
       <EmptyPage
         icon={<PackageOpen size={40} />}
@@ -38,7 +40,7 @@ export default function DataTableSection<T>({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className={table.loading && table.data.length > 0 ? "opacity-60" : ""}>
+      <div className={table.loading && (table.data?.length ?? 0) > 0 ? "opacity-60" : ""}>
         <DataTable {...table} />
       </div>
       {footer}
