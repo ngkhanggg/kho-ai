@@ -60,7 +60,7 @@ export const inventoryApi = {
   // The listing page: every product joined with its stock level
   async listStocked(signal?: AbortSignal): Promise<StockedProduct[]> {
     const [products, items] = await Promise.all([
-      productsApi.list(signal),
+      productsApi.list(signal, { includeInactive: true }),
       api.get<ApiInventoryItem[]>(BASE, signal),
     ]);
     const stockById = new Map(items.map((i) => [i.product_id, i.stock_quantity]));

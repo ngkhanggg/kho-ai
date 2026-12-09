@@ -27,6 +27,7 @@ export function useSelection(visibleIds: string[]) {
     
     return {
         selected,
+        count: selected.size,
         isSelected: (id: string) => selected.has(id),
         toggle,
         toggleAll,

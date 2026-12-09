@@ -3,7 +3,7 @@ import ProductCell from "../../../components/ProductCell";
 import { SalesRecordingRow } from "../types/sales";
 import type { Selection } from "../hooks/useSelection";
 
-export const recordingTable = (sel: Selection): Column<SalesRecordingRow>[] => [
+export const recordingColumns = (sel: Selection): Column<SalesRecordingRow>[] => [
   {
     header: (
       <input

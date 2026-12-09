@@ -11,7 +11,7 @@ export const saleItemColumns = (): Column<SaleItemRow>[] => [
   { header: "SKU", render: (r) => r.sku, className: "w-[20%]" },
   { header: "Unit Price", render: (r) => r.unitPrice, className: "w-[15%]" },
   {
-    header: "Quantity", render: (r) => r.quantity, className: "w-[18%" },
+    header: "Quantity", render: (r) => r.quantity, className: "w-[18%]" },
   {
     header: "Subtotal",
     render: (r) => r.subtotal,
