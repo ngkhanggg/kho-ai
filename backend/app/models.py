@@ -132,6 +132,7 @@ class Product(Base):
     shop_id: Mapped[UUID] = mapped_column(
         ForeignKey("shops.shop_id"), index=True
     )
+    image_object_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     product_name: Mapped[str] = mapped_column(Text)
     sku: Mapped[str] = mapped_column(Text)
     product_category: Mapped[str] = mapped_column(Text)

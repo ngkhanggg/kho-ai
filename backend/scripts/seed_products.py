@@ -18,6 +18,7 @@ def seed_products(
             {
                 "shop_id": shop_id,
                 "sku": row["sku"],
+                "image_object_key": f"hm/images/{row['sku'][:3]}/{row['sku']}.jpg",
                 "product_name": row["name"],
                 "product_category": row["category"],
                 "description": row["description"],

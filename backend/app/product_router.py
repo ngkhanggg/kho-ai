@@ -11,6 +11,7 @@ from app.db import get_db
 from app.repository import PostgreProductRepository, DuplicateProductSKUError
 
 from app.schema import CreateProductRequest, UpdateProductRequest
+from app.product_images import presign_product_image
 
 router = APIRouter(prefix="/api/v1/products", tags=["products"])
 
@@ -23,6 +24,10 @@ class ProductListItem(BaseModel):
     description: str | None
     unit_price: Decimal
     status: str
+
+
+class ProductDetailItem(ProductListItem):
+    image_url: str | None = None
 
 
 def to_item(product) -> ProductListItem:
@@ -54,14 +59,17 @@ def get_product(
     product_id: UUID,
     session: Annotated[AccessSession, Depends(require_active_session)],
     db: Annotated[Session, Depends(get_db)],
-) -> ProductListItem:
+) -> ProductDetailItem:
     product = PostgreProductRepository(db).get_product(session.shop_id, product_id)
     if product is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Product not found",
         )
-    return to_item(product)
+    return ProductDetailItem(
+        **to_item(product).model_dump(),
+        image_url=presign_product_image(product.image_object_key),
+    )
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

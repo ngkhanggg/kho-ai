@@ -18,7 +18,7 @@ import {
 import type { Product } from "../types/types";
 import DeleteForm from "./forms/DeleteForm";
 import ProductForm from "./forms/ProductForm";
-import { productDetailFields } from "./productDetail";
+import { productDetailFields, ProductDetailImage } from "./productDetail";
 import { productColumns } from "./productColumns";
 import TableControl from "./TableControl";
 
@@ -81,7 +81,11 @@ export default function ProductListingPage({ title }: { title: string }) {
         open={view.open}
         onClose={view.close}
         title={(p) => p.name}
-        image={(p) => ({ src: p.img, alt: p.name })}
+        media={
+          view.open && view.target ? (
+            <ProductDetailImage key={view.target.id} product={view.target} />
+          ) : null
+        }
         fields={productDetailFields}
       />
 

@@ -14,6 +14,11 @@ export type ApiProduct = {
   status: string;
 };
 
+// Product now can get images from AWS S3
+type ApiProductDetail = ApiProduct & {
+  image_url: string | null;
+};
+
 type ProductPayload = {
   product_name: string;
   sku: string;
@@ -45,4 +50,6 @@ export const productsApi = {
   update: (id: string, data: Partial<ProductPayload>) =>
     api.patch<ApiProduct>(`${BASE}/${id}`, data),
   deactivate: (id: string) => api.delete(`${BASE}/${id}`),
+  get: (id: string, signal?: AbortSignal) =>
+    api.get<ApiProductDetail>(`${BASE}/${id}`, signal),
 };
