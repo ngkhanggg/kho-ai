@@ -1,20 +1,18 @@
 
-import { X } from "lucide-react";
+import { CircleCheckBig } from "lucide-react";
 import type { ReactNode } from "react";
+import ToastShell, { type ToastProps } from "./ToastShell";
 
-type ButtonProps = {
-  text?: string;
-  description?: string;
-};
 
-export default function SuccessToast({  text="Success", description }: ButtonProps) {
+export default function SuccessToast({  text="Success", description, onClose }: ToastProps) {
   return (
-    <div className="inline-flex items-center gap-4 bg-safe-container p-2 rounded-xl border-1 text-on-safe-container">
-        <X/>
-        <div className="flex flex-col">
-            <div className="text-2xl">{text}</div>
-            <div>{description}</div>
-        </div>
-    </div>
+    <ToastShell
+      role="status"
+      colors="bg-safe-container text-on-safe-container"
+      icon={<CircleCheckBig />}
+      text={text}
+      description={description}
+      onClose={onClose}
+    />
   );
 }

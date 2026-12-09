@@ -1,19 +1,15 @@
-import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { CircleX } from "lucide-react";
+import ToastShell, { type ToastProps } from "./ToastShell";
 
-type ButtonProps = {
-  text?: string;
-  description?: string;
-};
-
-export default function FailToast({  text="Fail", description }: ButtonProps) {
+export default function FailToast({  text="Fail", description, onClose }: ToastProps) {
   return (
-    <div className="inline-flex items-center gap-4 bg-error-container p-2 rounded-xl border-1 text-on-error-container">
-        <X/>
-        <div className="flex flex-col">
-            <div className="text-2xl">{text}</div>
-            <div>{description}</div>
-        </div>
-    </div>
+    <ToastShell
+      role="alert"
+      colors="bg-error-container text-on-error-container"
+      icon={<CircleX />}
+      text={text}
+      description={description}
+      onClose={onClose}
+    />
   );
 }

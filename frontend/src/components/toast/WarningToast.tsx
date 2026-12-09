@@ -1,19 +1,16 @@
-import { X } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
+import ToastShell, { type ToastProps } from "./ToastShell";
 
-type ButtonProps = {
-  text?: string;
-  description?: string;
-};
-
-export default function WarningToast({  text="Warning", description }: ButtonProps) {
+export default function WarningToast({  text="Warning", description, onClose }: ToastProps) {
   return (
-    <div className="inline-flex items-center gap-4 bg-warning-container p-2 rounded-xl border-1 text-on-warning-container">
-        <X/>
-        <div className="flex flex-col">
-            <div className="text-2xl">{text}</div>
-            <div>{description}</div>
-        </div>
-    </div>
+    <ToastShell
+      role="alert"
+      colors="bg-warning-container text-on-warning-container"
+      icon={<TriangleAlert />}
+      text={text}
+      description={description}
+      onClose={onClose}
+    />
   );
 }
