@@ -3,6 +3,7 @@ from uuid import UUID
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -70,6 +71,23 @@ def get_product(
         **to_item(product).model_dump(),
         image_url=presign_product_image(product.image_object_key),
     )
+
+
+@router.get("/{product_id}/image")
+def get_product_image(
+    product_id: UUID,
+    session: Annotated[AccessSession, Depends(require_active_session)],
+    db: Annotated[Session, Depends(get_db)],
+) -> RedirectResponse:
+    product = PostgreProductRepository(db).get_product(session.shop_id, product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+
+    image_url = presign_product_image(product.image_object_key)
+    if image_url is None:
+        raise HTTPException(status_code=404, detail="Product image unavailable")
+
+    return RedirectResponse(image_url, headers={"Cache-Control": "no-store"})
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

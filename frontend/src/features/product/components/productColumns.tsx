@@ -7,7 +7,9 @@ import type { Product } from "../types/types";
 
 export const productCol: Column<Product> = {
   header: "Product",
-  render: (p) => <ProductCell name={p.name} imageUrl={p.img} />,
+  render: (p) => (
+    <ProductCell name={p.name} imageUrl={`/api/v1/products/${p.id}/image`} />
+  ),
   className: "w-[26%]",
 };
 export const skuCol: Column<Product> = {

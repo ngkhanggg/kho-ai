@@ -114,7 +114,7 @@ AWS_SECRET_ACCESS_KEY=<read-only secret access key>
 
 Run `docker compose up --build` after updating `.env`. Open Products in
 the demo account and check SKUs `0108775015` and `0108775044`. Each should have
-its own image in the product detail panel. If images are missing, confirm the backend
+its own thumbnail and detail image. If images are missing, confirm the backend
 starts with your updated configuration and check `docker compose logs backend`.
 On AWS, the SDK can use the backend instance role with the same read permission.
 Rows imported before image support keep their existing values. Use a fresh
