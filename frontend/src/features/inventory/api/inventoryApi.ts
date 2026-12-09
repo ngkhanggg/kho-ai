@@ -4,6 +4,7 @@ import { gMVNImageUrl } from "../../../assets/mockData";
 import type { AdjustmentType, HistoryQuery } from "../types/historyTypes";
 import type { HistoryFilters, InventoryHistoryRow } from "../types/historyTypes";
 import type { StockedProduct } from "../types/listingTypes";
+import { dayStart, dayEnd } from "../../../lib/dateRange";
 
 const BASE = "/api/v1/inventory";
 
@@ -82,8 +83,8 @@ export const inventoryApi = {
     if (f.productId) query.set("product_id", f.productId);
     if (f.search.trim()) query.set("search", f.search.trim());
     if (f.type) query.set("adjustment_type", f.type);
-    if (f.from) query.set("start_date", new Date(`${f.from}T00:00:00`).toISOString());
-    if (f.to) query.set("end_date", new Date(`${f.to}T23:59:59.999`).toISOString());
+    if (f.from) query.set("start_date", dayStart(f.from));
+    if (f.to) query.set("end_date", dayEnd(f.to));
 
     const items = await api.get<ApiAdjustment[]>(`${BASE}/adjustments?${query}`, signal);
     return {

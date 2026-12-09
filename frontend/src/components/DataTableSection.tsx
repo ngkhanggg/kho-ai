@@ -5,7 +5,7 @@ import EmptyPage from "./EmptyPage";
 
 type DataTableSectionProps<T> = DataTableProps<T> & {
   error: string | null;
-  empty: { title: string; description: string };
+  empty: { title: string; description: string, action?: ReactNode };
   footer?: ReactNode; // pagination
 };
 
@@ -31,6 +31,7 @@ export default function DataTableSection<T>({
         icon={<PackageOpen size={40} />}
         title={empty.title}
         description={empty.description}
+        action={empty.action}
       />
     );
   }

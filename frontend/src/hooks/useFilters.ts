@@ -12,5 +12,15 @@ export function useFilters<F extends object>(empty: F) {
     goTo(1, { replace: true });
   };
 
-  return { filters, update };
+  const reset = () => {
+    setFilters(empty);
+    goTo(1, { replace: true });
+  }
+
+  // Object: filter object
+  const isDirty = (Object.keys(empty) as (keyof F)[]).some(
+    (key) => filters[key] != empty[key],
+  );
+
+  return { filters, update, reset, isDirty };
 }
