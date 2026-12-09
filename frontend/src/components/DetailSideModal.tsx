@@ -12,6 +12,7 @@ type DetailSideModalProps<T> = {
   onClose: () => void;
   title: string | ((item: T) => string);
   image?: (item: T) => { src: string; alt: string };
+  media?: ReactNode;
   fields: Field<T>[];
 };
 
@@ -22,6 +23,7 @@ export default function DetailSideModal<T>({
   onClose,
   title,
   image,
+  media,
   fields,
 }: DetailSideModalProps<T>) {
   const picture = item && image ? image(item) : null;
@@ -31,6 +33,7 @@ export default function DetailSideModal<T>({
     <SideModal open={open} onClose={onClose} title={heading}>
       {item && (
         <>
+          {media}
           {picture?.src && (
             <img
               src={picture.src}

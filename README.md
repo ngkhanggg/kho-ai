@@ -97,6 +97,29 @@ The schema allows one Owner account per shop and enforces case-insensitive email
 uniqueness. Registration creates the shop and its Owner in one transaction.
 See [Auth sessions](#auth-sessions) for login and session behavior.
 
+### Enable H&M product images
+
+The app runs without AWS credentials and shows placeholders for unavailable
+images. To enable the private S3 images locally, set these values in your
+gitignored `.env` file. Use the read-only credentials assigned to you for
+`s3:GetObject` under `hm/images/`. If they are temporary credentials, also set
+`AWS_SESSION_TOKEN`.
+
+```dotenv
+KHOAI_IMAGE_BUCKET=rmit-2026c-isys2101-khoai
+AWS_DEFAULT_REGION=ap-southeast-1
+AWS_ACCESS_KEY_ID=<read-only access key ID>
+AWS_SECRET_ACCESS_KEY=<read-only secret access key>
+```
+
+Run `docker compose up --build` after updating `.env`. Open Products in
+the demo account and check SKUs `0108775015` and `0108775044`. Each should have
+its own thumbnail and detail image. If images are missing, confirm the backend
+starts with your updated configuration and check `docker compose logs backend`.
+On AWS, the SDK can use the backend instance role with the same read permission.
+Rows imported before image support keep their existing values. Use a fresh
+demo database to verify the sample images without clearing existing rows.
+
 ### Seed demo product and inventory data
 
 With the local stack running, open a terminal in the repository root. The
@@ -116,7 +139,7 @@ Choose an option:
    in the demo shop, including manual edits. The demo account and shop remain
    available.
 
-Both import options read `products.parquet`, `inventory.parquet`, and
+Both import options read `products_v2.parquet`, `inventory.parquet`, and
 `inventory_transactions.parquet` directly from the repository's `data/processed/`
 folder, which Compose mounts read-only. The importer creates the demo account
 and shop as needed, validates them, and skips SKUs already in that shop. Sign
