@@ -19,6 +19,7 @@ export type DataTableProps<T> = {
   summary?: ReactNode[];
   loading?: boolean;
   skeletonRows?: number;
+  className?: string; // to enable scroll
 };
 
 export default function DataTable<T>({
@@ -29,59 +30,82 @@ export default function DataTable<T>({
   summary,
   loading,
   skeletonRows = 10,
+  className = "",
 }: DataTableProps<T>) {
   const rows = data ?? [];
   const showSkeleton = loading && rows.length === 0;
   return (
-    <table aria-busy={loading} className="w-full table-fixed border border-separate border-spacing-0 rounded-xl overflow-hidden border-outline">
-      <thead>
-        <tr className="bg-surface-container-highest text-left">
-          {columns.map((col, i) => (
-            <th
-              key={i}
-              className={`text-on-surface-variant font-medium px-4 py-3 ${col.className ?? ""}`}
-            >
-              {col.header}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {showSkeleton
-          ? Array.from({ length: skeletonRows }, (_, i) => (
-              <tr key={i} className={i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"}>
-                {columns.map((_, j) => (
-                  <Skeleton className={`h-6 ${SKELETON_WIDTHS[j % SKELETON_WIDTHS.length]}`} />
-                ))}
-              </tr>
-            ))
-          : data?.map((row, i) => (
-              <tr
-                key={getRowKey(row)}
-                onClick={onRowClick && (() => onRowClick(row))}
-                className={`motion-safe:hover:-translate-y-0.5 hover:z-10 hover:shadow-md ${
-                  onRowClick ? "cursor-pointer" : ""
-                } ${i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"}`}
+    <div
+      className={`overflow-auto rounded-xl border border-outline ${className}`}
+    >
+      <table
+        aria-busy={loading}
+        className="w-full table-fixed border-separate border-spacing-0"
+      >
+        <thead>
+          <tr className="text-left">
+            {columns.map((col, i) => (
+              <th
+                key={i}
+                // sticky: the header stays visible while the rows scroll (z-20 so hovered rows pass under it)
+                className={`sticky top-0 z-20 bg-surface-container-highest text-on-surface-variant font-medium px-4 py-3 ${col.className ?? ""}`}
               >
-                {columns.map((col, j) => (
-                  <td key={j} className="truncate px-3 py-2">
-                    {col.render(row)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-      </tbody>
-      {summary && (
-        <tfoot>
-          <tr className="bg-surface-container-high font-medium">
-            {summary.map((cell, i) => (
-              <td key={i} className="px-3 py-3">
-                {cell}
-              </td>
+                {col.header}
+              </th>
             ))}
           </tr>
-        </tfoot>
-      )}
-    </table>
+        </thead>
+        <tbody>
+          {showSkeleton
+            ? Array.from({ length: skeletonRows }, (_, i) => (
+                // Same zebra stripes and padding as real rows, so nothing jumps when data arrives
+                <tr
+                  key={i}
+                  className={
+                    i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"
+                  }
+                >
+                  {columns.map((_, j) => (
+                    <td key={j} className="px-3 py-2">
+                      <Skeleton
+                        className={`h-6 ${SKELETON_WIDTHS[j % SKELETON_WIDTHS.length]}`}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            : rows.map((row, i) => (
+                <tr
+                  key={getRowKey(row)}
+                  onClick={onRowClick && (() => onRowClick(row))}
+                  className={`motion-safe:hover:-translate-y-0.5 hover:z-10 hover:shadow-md ${
+                    onRowClick ? "cursor-pointer" : ""
+                  } ${i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"}`}
+                >
+                  {columns.map((col, j) => (
+                    <td key={j} className="truncate px-3 py-2">
+                      {col.render(row)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+        </tbody>
+        {summary && (
+          <tfoot>
+            <tr className="font-medium">
+              {summary.map((cell, i) => (
+                // sticky bottom: the total stays visible while the rows scroll
+                <td
+                  key={i}
+                  className="sticky bottom-0 z-20 bg-surface-container-high px-3 py-3"
+                >
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
+      </table>
+    </div>
   );
 }

@@ -1,76 +1,81 @@
-import PageHeading from "../../../components/PageHeading";
+import { PackageOpen, TriangleAlert } from "lucide-react";
+import { useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import BackArrow from "../../../components/BackArrow";
 import DataTable from "../../../components/DataTable";
-import { saleItemColumns } from "./saleItemColumns";
-import { useSaleDetail } from "../hooks/useSaleDetail";
-import { useToast } from "../../../components/toast/useToast";
-import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { useEffect } from "react";
 import EmptyPage from "../../../components/EmptyPage";
-import { TriangleAlert, PackageOpen } from "lucide-react";
+import PageHeading from "../../../components/PageHeading";
+import { useToast } from "../../../components/toast/useToast";
+import { formatNumber, formatOrdinalDateTime } from "../../../lib/format";
+import { useSaleDetail } from "../hooks/useSaleDetail";
+import { saleItemColumns } from "./saleItemColumns";
 
+// Outer component: only reads and checks the :saleId from the URL.
 export default function SaleDetailPage() {
-    const saleId = useParams();
+  const { saleId } = useParams(); // useParams() returns an OBJECT: take the field out of it
 
-    if (!saleId || !/^\d+$/.test(String(saleId))) return <SaleNotFound />;
+  if (!saleId || !/^\d+$/.test(saleId)) return <SaleNotFound />;
 
-    const navigate = useNavigate();
-    const location = useLocation();
-    const { sale, loading, error } = useSaleDetail(Number(saleId));
-    const toast = useToast();
+  return <SaleDetailContent key={saleId} saleId={Number(saleId)} />;
+}
 
-    useEffect(() => {
-        if (error) toast.error(error);
-        else if (!loading && !sale) toast.warning("This sale is unavailable in the current shop");
-    }, [error, loading, sale, toast]);
+function SaleDetailContent({ saleId }: { saleId: number }) {
+  const navigate = useNavigate();
+  const toast = useToast();
+  const { sale, loading, error } = useSaleDetail(saleId);
 
-    const goBack = () => (navigate("/sales/history"));
+  // A toast is a side effect, so it goes in an effect, not in the render
+  useEffect(() => {
+    if (error) toast.error("Couldn't load this transaction", error);
+    else if (!loading && !sale)
+      toast.warning("Transaction not found", "This sale is unavailable in the current shop");
+  }, [error, loading, sale, toast]);
 
-    return (
-        <div className="flex flex-col justify-end gap-10">
-            <PageHeading title="Sales" />
+  return (
+    <div className="flex flex-col justify-end gap-10">
+      <PageHeading title="Sales" />
 
-            <header className="flex items-center gap-4">
-                <BackArrow onClick={goBack} />
-                <h2 className="text-2xl font-semibold text-scrim-shadow">View a transaction</h2>
-            </header>
+      <header className="flex items-center gap-4">
+        <BackArrow onClick={() => navigate("/sales/history")} />
+        <h2 className="text-2xl font-semibold text-scrim-shadow">View a transaction</h2>
+      </header>
 
-            {error ? (
-            <EmptyPage
-            icon={<TriangleAlert size={40} />}
-            title="Couldn't load this transaction."
-            description={error}
-            />
-            ) : loading ? (
-            <DataTable
-            columns={saleItemColumns()}
-            getRowKey={(l) => l.id}
-            summary={["Total sale amount", null, null, null, null, null]}
-            skeletonRows={10}
-            />
-            ) : !sale ? (
-            <NotFoundMessage />
-            ) : (
-            <>
-                <dl className="grid grid-cols-[10rem_1fr] gap-y-3 rounded-xl bg-surface-container-low px-6 py-4">
-                <dt className="text-on-surface-variant">Transaction ID</dt>
-                <dd className="font-medium text-scrim-shadow">{sale?.id}</dd>
+      {error ? (
+        <EmptyPage
+          icon={<TriangleAlert size={40} />}
+          title="Couldn't load this transaction"
+          description={error}
+        />
+      ) : loading ? (
+        <DataTable
+          columns={saleItemColumns()}
+          getRowKey={(l) => l.id}
+          loading
+          skeletonRows={5}
+        />
+      ) : !sale ? (
+        <NotFoundMessage />
+      ) : (
+        <>
+          <dl className="grid grid-cols-[10rem_1fr] gap-y-3 rounded-xl bg-surface-container-low px-6 py-4">
+            <dt className="text-on-surface-variant">Transaction ID</dt>
+            <dd className="font-medium text-scrim-shadow">{sale.id}</dd>
 
-                <dt className="text-on-surface-variant">Date</dt>
-                <dd className="font-medium text-scrim-shadow">{sale?.date}</dd>
-            </dl>
+            <dt className="text-on-surface-variant">Date</dt>
+            <dd className="font-medium text-scrim-shadow">{formatOrdinalDateTime(sale.date)}</dd>
+          </dl>
 
-            <DataTable
+          <DataTable
             columns={saleItemColumns()}
             data={sale.items}
             getRowKey={(l) => l.id}
-            summary={["Total sale amount", null, null, null, sale?.total, null]}
-            />
-            </>
-            )}
-            
-        </div>
-    )
+            summary={["Total sale amount", null, null, , null, formatNumber(sale.total)]}
+            className="max-h-[calc(12*3rem+2px)]"
+          />
+        </>
+      )}
+    </div>
+  );
 }
 
 const NotFoundMessage = () => (

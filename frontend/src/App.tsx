@@ -8,10 +8,10 @@ import ProductListingPage from "./features/product/components/ProductListingPage
 import InventoryLayout from "./features/inventory/InventoryLayout";
 import InventoryHistoryPage from "./features/inventory/components/InventoryHistoryPage";
 import InventoryListingPage from "./features/inventory/components/InventoryListingPage";
-import { Salad } from "lucide-react";
 import SalesLayout from "./features/sales/SalesLayout";
 import SalesHistoryPage from "./features/sales/components/SalesHistoryPage";
 import SalesRecordingPage from "./features/sales/components/SalesRecordingPage";
+import SaleDetailPage from "./features/sales/components/SaleDetailPage";
 
 export default function App() {
   return (
@@ -53,9 +53,10 @@ export default function App() {
           element={<SalesLayout />}
         >
             <Route index element={<Navigate to="history" replace />} />
-            <Route path="history" element={<SalesHistoryPage/>} />
             <Route path="recording" element={<SalesRecordingPage/>} />
+            <Route path="history" element={<SalesHistoryPage/>} />
         </Route>
+        <Route path="/sales/history/:saleId" element={<SaleDetailPage />} />
 
         <Route
           path="/account"

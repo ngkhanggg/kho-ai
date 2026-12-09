@@ -10,3 +10,19 @@ export const formatDateTime = (iso: string) =>
 
 // 67000 -> "67,000"
 export const formatNumber = (n: number) => n.toLocaleString("en-US");
+
+// 1 -> "1st", 2 -> "2nd", 11 -> "11th", 23 -> "23rd"
+const ordinal = (n: number) => {
+  const lastTwo = n % 100;
+  if (lastTwo >= 11 && lastTwo <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+};
+
+// "May 7th, 2026 23:59"
+export const formatOrdinalDateTime = (iso: string) => {
+  const d = new Date(iso);
+  const month = d.toLocaleString("en-US", { month: "short" });
+  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return `${month} ${ordinal(d.getDate())}, ${d.getFullYear()} ${time}`;
+};
+
