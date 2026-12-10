@@ -8,6 +8,7 @@ import { recordingColumns } from "./recordingColumns";
 import { useProductListing } from "../hooks/useSaleListing";
 import ButtonWithIcon from "../../../components/ButtonWithIcon";
 import { Plus } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 
 const PAGE_SIZE = 10;
@@ -15,17 +16,21 @@ const PAGE_SIZE = 10;
 export default function SalesRecordingPage() {
   const [search, setSearch] = useState("");
   const { page, goTo } = usePageParam();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const initialIds = (location.state?.selectedIds ?? []) as string[];
 
   const filters = useMemo(() => ({ search }), [search]);
 
   const { rows, hasNext,allRows, loading, error } = useProductListing(filters, page, PAGE_SIZE);
 
-  const sel = useSelection(rows.map((r) => r.id));
+  const sel = useSelection(rows.map((r) => r.id), initialIds);
 
     const hasSelection = sel.count > 0;
 
     const handleAddTransaction = () => {
-    const chosen = allRows.filter((r) => sel.isSelected(r.id));
+        const chosen = allRows.filter((r) => sel.isSelected(r.id));
+        navigate("/sales/recording/new", { state: { items: chosen } });
     };
 
   // Rebuilt only when the selection changes

@@ -12,6 +12,7 @@ import SalesLayout from "./features/sales/SalesLayout";
 import SalesHistoryPage from "./features/sales/components/SalesHistoryPage";
 import SalesRecordingPage from "./features/sales/components/SalesRecordingPage";
 import SaleDetailPage from "./features/sales/components/SaleDetailPage";
+import SalesTransactionPage from "./features/sales/components/SalesTransactionPage";
 
 export default function App() {
   return (
@@ -57,6 +58,7 @@ export default function App() {
             <Route path="history" element={<SalesHistoryPage/>} />
         </Route>
         <Route path="/sales/history/:saleId" element={<SaleDetailPage />} />
+        <Route path="/sales/recording/new" element={<SalesTransactionPage />} />
 
         <Route
           path="/account"

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-export function useSelection(visibleIds: string[]) {
-    const [selected, setSelected] = useState<Set<string>>(new Set());
+export function useSelection(visibleIds: string[], initialIds: string[] = []) {
+    const [selected, setSelected] = useState<Set<string>>(() => new Set(initialIds));
 
     const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selected.has(id));
     const someSelected = visibleIds.some((id) => selected.has(id));
