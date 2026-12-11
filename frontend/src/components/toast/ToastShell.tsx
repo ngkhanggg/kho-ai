@@ -19,11 +19,12 @@ export default function ToastShell({  text, icon, colors, role, description, onC
     <div 
     role={role}
     className={`inline-flex items-center gap-4 p-2 rounded-xl border ${colors}`}>
-        {icon}
+      {icon}
         <div className="flex flex-col">
-            <div className="text-2xl">{text}</div>
-            {description && <div>{description}</div>}
-            {onClose && (
+            <div className="text-lg">{text}</div>
+            {description && <div className="text-sm text-">{description}</div>}
+        </div>
+        {onClose && (
                 <button
                 type="button"
                 aria-label="close button"
@@ -33,7 +34,6 @@ export default function ToastShell({  text, icon, colors, role, description, onC
                     <X size={16} />
                 </button>
             )}
-        </div>
     </div>
   );
 }

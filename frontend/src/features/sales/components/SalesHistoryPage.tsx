@@ -32,7 +32,7 @@ export default function SalesHistoryPage() {
   const toast = useToast();
   const changeFrom = (from: string) => {
     if (isReversedRange(from, filters.to)) {
-      toast.warning("Start date can't be after end date.");
+      toast.warning("Invalid date range", "Start date can't be after end date.");
       return;
     };
     update({ from });
@@ -40,7 +40,7 @@ export default function SalesHistoryPage() {
 
   const changeTo = (to: string) => {
     if (isReversedRange(filters.from, to)) {
-      toast.warning("End date can't be before start date.");
+      toast.warning("Invalid date range", "End date can't be before start date.");
       return;
     };
     update({ to });

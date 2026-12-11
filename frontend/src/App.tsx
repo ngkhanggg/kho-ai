@@ -53,7 +53,7 @@ export default function App() {
           path="/sales"
           element={<SalesLayout />}
         >
-            <Route index element={<Navigate to="history" replace />} />
+            <Route index element={<Navigate to="recording" replace />} />
             <Route path="recording" element={<SalesRecordingPage/>} />
             <Route path="history" element={<SalesHistoryPage/>} />
         </Route>
@@ -69,7 +69,7 @@ export default function App() {
           element={<PlaceholderPage title="Notifications" />}
         ></Route>
       </Route>
-      <Route path="/" element={<Navigate to="/dashboard" />}></Route>
+      <Route path="/" element={<Navigate to="/signin" />}></Route>
     </Routes>
   );
 }
