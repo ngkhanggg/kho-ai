@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import Modal from "../../../../components/Modal";
+import Modal from "../../../../components/modals/Modal";
 import { errorMessage } from "../../../../lib/apiErrors";
 import { productsApi } from "../../api/productsApi";
 import type { Product } from "../../types/types";

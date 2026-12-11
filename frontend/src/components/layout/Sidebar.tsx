@@ -2,7 +2,8 @@ import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import SidebarLink from "./SidebarLink";
 import { bottomNav, mainNav } from "./navItems";
-import { clearToken, getSession, logout } from "../../features/auth/api/authApi";
+import { getSession, logout } from "../../features/auth/api/authApi";
+import { clearToken } from "../../lib/token";
 import { useEffect, useState } from "react";
 import { SessionResponse } from "../../features/auth/types/types";
 
@@ -16,17 +17,6 @@ export default function Sidebar() {
         alert("logging out")
         navigate('/signin')
     }
-
-    // If not logged in, not allow access to dashboard
-    useEffect(() => {
-        getSession()
-            .then(setSessionInfo)
-            .catch(() => {
-                clearToken();
-                alert("you are not logged in")
-                navigate("/signin");
-            });
-    }, [navigate]);
 
     return (
         <aside className="sticky top-0 flex h-screen w-58 shrink-0 flex-col bg-surface-dim px-4 pb-6">
