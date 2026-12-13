@@ -1,9 +1,10 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { login as apiLogin, logout as apiLogout, getSession } from "./api/authApi";
-import type { LoginPayload } from "./types/types";
+import type { LoginPayload, SessionResponse } from "./types/types";
 
 export type AuthCtx = {
   isAuthenticated: boolean | null;
+  session: SessionResponse | null;
   login: (payload: LoginPayload) => Promise<void>;
   logout: () => Promise<void>;
 };
@@ -12,10 +13,11 @@ const AuthContext = createContext<AuthCtx | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [session, setSession] = useState<SessionResponse | null>(null);
 
   useEffect(() => {
     getSession()
-      .then(() => setIsAuthenticated(true))
+      .then((s) => { setSession(s); setIsAuthenticated(true); })
       .catch(() => setIsAuthenticated(false));
   }, []);
 
@@ -30,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, session, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
