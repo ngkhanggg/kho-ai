@@ -8,6 +8,7 @@ import ProductListingPage from "./features/product/components/ProductListingPage
 import InventoryLayout from "./features/inventory/InventoryLayout";
 import InventoryHistoryPage from "./features/inventory/components/InventoryHistoryPage";
 import InventoryListingPage from "./features/inventory/components/InventoryListingPage";
+import RequireAuth from "./features/auth/components/RequireAuth";
 
 export default function App() {
   return (
@@ -19,43 +20,42 @@ export default function App() {
       </Route>
 
       {/* Main Features */}
-      <Route element={<AppLayout />}>
-        <Route
-          path="/dashboard"
-          element={<PlaceholderPage title="Dashboard" />}
-        ></Route>
-        <Route
-          path="/recommendation"
-          element={<PlaceholderPage title="Recommendations" />}
-        ></Route>
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route
+            path="/dashboard"
+            element={<PlaceholderPage title="Dashboard" />}
+          ></Route>
+          <Route
+            path="/recommendation"
+            element={<PlaceholderPage title="Recommendations" />}
+          ></Route>
 
-        {/* Product */}
-        <Route
-          path="/products"
-          element={<ProductListingPage title="Products" />}
-        ></Route>
-        <Route
-          path="/inventory"
-          element={<InventoryLayout />}
-        >
+          {/* Product */}
+          <Route
+            path="/products"
+            element={<ProductListingPage title="Products" />}
+          ></Route>
+          <Route path="/inventory" element={<InventoryLayout />}>
             <Route index element={<Navigate to="listing" replace />} />
             <Route path="listing" element={<InventoryListingPage />} />
             <Route path="history" element={<InventoryHistoryPage />} />
+          </Route>
+          <Route
+            path="/sales"
+            element={<PlaceholderPage title="Sales" />}
+          ></Route>
+          <Route
+            path="/account"
+            element={<PlaceholderPage title="Account" />}
+          ></Route>
+          <Route
+            path="/notifications"
+            element={<PlaceholderPage title="Notifications" />}
+          ></Route>
         </Route>
-        <Route
-          path="/sales"
-          element={<PlaceholderPage title="Sales" />}
-        ></Route>
-        <Route
-          path="/account"
-          element={<PlaceholderPage title="Account" />}
-        ></Route>
-        <Route
-          path="/notifications"
-          element={<PlaceholderPage title="Notifications" />}
-        ></Route>
+        <Route path="/" element={<Navigate to="/dashboard" />}></Route>
       </Route>
-      <Route path="/" element={<Navigate to="/dashboard" />}></Route>
     </Routes>
   );
 }

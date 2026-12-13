@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { login } from "../api/authApi";
 import { validateLogin } from "../services/validation";
+import { useAuth } from "../AuthContext";
 
 export default function SignInPage() {
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -44,7 +45,7 @@ export default function SignInPage() {
 
     setLoading(true);
     try {
-      await login(payload);
+      await login({ email, password });
       navigate("/");
     } catch (err) {
       setError((err as Error).message);

@@ -1,5 +1,4 @@
 import { toApiError } from "./apiErrors";
-import { getToken } from "./token";
 
 type Options = { method?: string; body?: unknown; signal?: AbortSignal };
 
@@ -17,13 +16,11 @@ async function http<T>(
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await fetch(url, {
     method,
     signal,
-    credentials: "same-origin",
+    credentials: "include",
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
