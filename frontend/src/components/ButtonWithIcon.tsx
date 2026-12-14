@@ -5,13 +5,15 @@ type ButtonProps = {
   text?: string;
   onClick?: () => void;
   buttonStyle?: string;
+  disabled?: boolean;
 };
 
-export default function ButtonWithIcon({ icon, text="Button", onClick, buttonStyle }: ButtonProps) {
+export default function ButtonWithIcon({ icon, text="Button", onClick, buttonStyle, disabled }: ButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       className={buttonStyle}
     >
       {icon}

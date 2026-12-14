@@ -39,7 +39,7 @@ export default function SalesRecordingPage() {
   return (
     <main className="flex flex-col gap-6">
         <div className="flex justify-between">
-            <SearchBar value={search} onChange={(v) => setSearch(v)} />
+            <SearchBar value={search} onChange={(v) => { setSearch(v); goTo(1, { replace: true }); }} />
 
             <div className="flex items-center gap-4">
                 <label className="flex items-center gap-2">
@@ -59,6 +59,7 @@ export default function SalesRecordingPage() {
                 icon={<Plus />}
                 text="Add a transaction"
                 buttonStyle={hasSelection ? "button-primary" : "button-disabled"}
+                disabled={!hasSelection}
                 onClick={handleAddTransaction}
                 />
             </div>

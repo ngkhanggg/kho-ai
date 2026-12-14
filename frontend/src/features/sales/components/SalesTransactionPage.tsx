@@ -9,7 +9,7 @@ import { transactionColumns, type TransactionLine } from "./transactionColumns";
 import { salesApi } from "../api/salesApi";
 import BackArrow from "../../../components/BackArrow";
 
-const formatPrice = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+const formatPrice = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function SalesTransactionPage() {
   const navigate = useNavigate();
@@ -43,9 +43,12 @@ export default function SalesTransactionPage() {
 
   const recordSale = async () => {
     setSaving(true);
+    if (saving || lines.length === 0) return;
     setSubmitError(null);
     try {
-      await salesApi.create(lines.map((l) => ({ productId: l.productId, quantity: l.quantity })));
+      await salesApi.create(
+        lines.map((l) => ({ productId: l.productId, quantity: l.quantity, sellingPrice: l.unitPrice }))
+      );
       navigate("/sales/history");
     } catch (e) {
       setSubmitError(e instanceof Error ? e.message : "Could not record the sale.");
@@ -76,6 +79,7 @@ export default function SalesTransactionPage() {
             icon={<ListChecks />}
             text={saving ? "Recording…" : "Record Sale"}
             buttonStyle={lines.length > 0 && !saving ? "button-primary" : "button-disabled"}
+            disabled={lines.length === 0 || saving}
             onClick={recordSale}
           />
         </div>
@@ -88,7 +92,7 @@ export default function SalesTransactionPage() {
         data={visible}
         getRowKey={(l) => l.id}
         error={null}
-        className="max-h-[50rem]"
+        className="max-h-200"
         summary={["Total sale amount", "", "", "", formatPrice(total), ""]}
         empty={{
           title: "No items in this sale",

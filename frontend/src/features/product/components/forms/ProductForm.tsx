@@ -113,8 +113,8 @@ export default function ProductForm({ mode, product, open, onClose, onSaved }: P
         {error && <p className="text-red-600">{error}</p>}
 
         <div className="flex justify-end gap-2">
-          <button className="p-4 border-1 rounded-xl" type="button" onClick={onClose}>Cancel</button>
-          <button disabled={saving} className="p-4 px-8 border-1 bg-primary text-white rounded-xl" type="submit">
+          <button className="p-4 border rounded-xl" type="button" onClick={onClose}>Cancel</button>
+          <button disabled={saving} className="p-4 px-8 border bg-primary text-white rounded-xl" type="submit">
             {saving ? "Saving..." : "Save"}
           </button>
         </div>

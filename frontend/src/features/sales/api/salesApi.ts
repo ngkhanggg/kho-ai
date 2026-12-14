@@ -88,20 +88,27 @@ export const salesApi = {
     };
   },
 
-  async create(items: { productId: string; quantity: number }[]) {
-  return api.post(BASE, {
-    items: items.map((i) => ({ product_id: i.productId, quantity: i.quantity })),
+  async create(
+    items: { productId: string; quantity: number; sellingPrice: number }[],
+  ) {
+    return api.post(BASE, {
+      items: items.map((i) => ({
+        product_id: i.productId,
+        quantity: i.quantity,
+        selling_price: i.sellingPrice,
+      })),
     });
   },
-  
+
   // null = the sale does not exist in this shop (404). Any other failure throws.
   async get(saleId: number, signal?: AbortSignal): Promise<SaleDetail | null> {
     try {
-      return toDetail(await api.get<ApiSaleDetail>(`${BASE}/${saleId}`, signal));
+      return toDetail(
+        await api.get<ApiSaleDetail>(`${BASE}/${saleId}`, signal),
+      );
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) return null;
       throw e;
     }
   },
-
 };

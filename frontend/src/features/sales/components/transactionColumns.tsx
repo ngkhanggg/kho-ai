@@ -5,7 +5,7 @@ import type { SalesRecordingRow } from "../types/sales";
 
 export type TransactionLine = SalesRecordingRow & { quantity: number };
 
-const formatPrice = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+const formatPrice = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 type Handlers = {
   onQuantity: (id: string, quantity: number) => void;
