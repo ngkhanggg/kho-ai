@@ -4,6 +4,39 @@
   .inventory-selected {
     @apply bg-primary text-white rounded-t-2xl;
   }
+
+  .button-primary {
+    @apply flex cursor-pointer items-center justify-center gap-3 rounded-xl bg-primary px-8 py-4 text-white transition hover:brightness-90;
+  }
+
+  .button-primary:hover {
+    @apply bg-primary text-white rounded-t-2xl;
+  }
+
+  .button-disabled {
+    @apply flex items-center justify-center gap-3 rounded-xl bg-surface-container-highest px-8 py-4 text-outline transition hover:brightness-90;
+  }
+
+  .button-small {
+    @apply flex cursor-pointer items-center justify-center gap-3 rounded-xl border-1 bg-secondary-container px-6 py-3 text-on-secondary-container transition hover:brightness-90;
+  }
+
+  .button-error {
+    @apply flex cursor-pointer items-center justify-center gap-3 rounded-xl bg-error px-8 py-4 text-white transition hover:brightness-90;
+  }
+
+  .button-error:hover {
+    @apply bg-on-error-container
+  }
+
+  .button-hollowed {
+    @apply flex cursor-pointer items-center justify-center gap-3 rounded-xl border-1 text-black px-8 py-4 transition hover:brightness-90;
+  }
+
+  .button-filled {
+    @apply flex cursor-pointer items-center justify-center gap-3 rounded-xl border-1 text-black bg-surface-dim px-8 py-4 transition hover:brightness-90;
+  }
+
 }
 
 @theme {
