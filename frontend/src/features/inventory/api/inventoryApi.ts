@@ -4,6 +4,7 @@ import { gMVNImageUrl } from "../../../assets/mockData";
 import type { AdjustmentType, HistoryQuery } from "../types/historyTypes";
 import type { HistoryFilters, InventoryHistoryRow } from "../types/historyTypes";
 import type { StockedProduct } from "../types/listingTypes";
+import { dayStart, dayEnd } from "../../../lib/dateRange";
 
 const BASE = "/api/v1/inventory";
 
@@ -59,7 +60,7 @@ export const inventoryApi = {
   // The listing page: every product joined with its stock level
   async listStocked(signal?: AbortSignal): Promise<StockedProduct[]> {
     const [products, items] = await Promise.all([
-      productsApi.list(signal),
+      productsApi.list(signal, { includeInactive: true }),
       api.get<ApiInventoryItem[]>(BASE, signal),
     ]);
     const stockById = new Map(items.map((i) => [i.product_id, i.stock_quantity]));
@@ -82,8 +83,8 @@ export const inventoryApi = {
     if (f.productId) query.set("product_id", f.productId);
     if (f.search.trim()) query.set("search", f.search.trim());
     if (f.type) query.set("adjustment_type", f.type);
-    if (f.from) query.set("start_date", new Date(`${f.from}T00:00:00`).toISOString());
-    if (f.to) query.set("end_date", new Date(`${f.to}T23:59:59.999`).toISOString());
+    if (f.from) query.set("start_date", dayStart(f.from));
+    if (f.to) query.set("end_date", dayEnd(f.to));
 
     const items = await api.get<ApiAdjustment[]>(`${BASE}/adjustments?${query}`, signal);
     return {

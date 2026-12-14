@@ -45,7 +45,7 @@ export default function SignInPage() {
     setLoading(true);
     try {
       await login(payload);
-      navigate("/");
+      navigate("/dashboard");
     } catch (err) {
       setError((err as Error).message);
     } finally {

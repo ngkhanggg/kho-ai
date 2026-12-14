@@ -8,6 +8,11 @@ import ProductListingPage from "./features/product/components/ProductListingPage
 import InventoryLayout from "./features/inventory/InventoryLayout";
 import InventoryHistoryPage from "./features/inventory/components/InventoryHistoryPage";
 import InventoryListingPage from "./features/inventory/components/InventoryListingPage";
+import SalesLayout from "./features/sales/SalesLayout";
+import SalesHistoryPage from "./features/sales/components/SalesHistoryPage";
+import SalesRecordingPage from "./features/sales/components/SalesRecordingPage";
+import SaleDetailPage from "./features/sales/components/SaleDetailPage";
+import SalesTransactionPage from "./features/sales/components/SalesTransactionPage";
 
 export default function App() {
   return (
@@ -34,6 +39,7 @@ export default function App() {
           path="/products"
           element={<ProductListingPage title="Products" />}
         ></Route>
+        {/* Inventory */}
         <Route
           path="/inventory"
           element={<InventoryLayout />}
@@ -42,10 +48,18 @@ export default function App() {
             <Route path="listing" element={<InventoryListingPage />} />
             <Route path="history" element={<InventoryHistoryPage />} />
         </Route>
+        {/* Sales */}
         <Route
           path="/sales"
-          element={<PlaceholderPage title="Sales" />}
-        ></Route>
+          element={<SalesLayout />}
+        >
+            <Route index element={<Navigate to="recording" replace />} />
+            <Route path="recording" element={<SalesRecordingPage/>} />
+            <Route path="history" element={<SalesHistoryPage/>} />
+        </Route>
+        <Route path="/sales/history/:saleId" element={<SaleDetailPage />} />
+        <Route path="/sales/recording/new" element={<SalesTransactionPage />} />
+
         <Route
           path="/account"
           element={<PlaceholderPage title="Account" />}
@@ -55,7 +69,7 @@ export default function App() {
           element={<PlaceholderPage title="Notifications" />}
         ></Route>
       </Route>
-      <Route path="/" element={<Navigate to="/dashboard" />}></Route>
+      <Route path="/" element={<Navigate to="/signin" />}></Route>
     </Routes>
   );
 }
