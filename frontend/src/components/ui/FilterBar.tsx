@@ -40,7 +40,7 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search by product name or SKU"
+        placeholder="Search product"
         className="min-w-0 flex-1 bg-transparent text-inherit outline-none"
       />
     </FilterShell>
