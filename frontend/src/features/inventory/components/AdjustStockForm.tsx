@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
-import Modal from "../../../components/modals/Modal";
+import Modal from "../../../components/Modal";
 import { errorMessage, isAbortError } from "../../../lib/apiErrors";
 import type { Product } from "../../product/types/types";
 import { inventoryApi } from "../api/inventoryApi";
