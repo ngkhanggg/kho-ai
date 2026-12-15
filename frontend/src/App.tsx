@@ -1,18 +1,18 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
-import AuthLayout from "./features/auth/AuthLayout";
-import SignInPage from "./features/auth/components/SignInPage";
-import SignUpPage from "./features/auth/components/SignUpPage";
-import PlaceholderPage from "./components/PlaceholderPage";
-import ProductListingPage from "./features/product/components/ProductListingPage";
-import InventoryLayout from "./features/inventory/InventoryLayout";
-import InventoryHistoryPage from "./features/inventory/components/InventoryHistoryPage";
-import InventoryListingPage from "./features/inventory/components/InventoryListingPage";
-import SalesLayout from "./features/sales/SalesLayout";
-import SalesHistoryPage from "./features/sales/components/SalesHistoryPage";
-import SalesRecordingPage from "./features/sales/components/SalesRecordingPage";
-import SaleDetailPage from "./features/sales/components/SaleDetailPage";
-import SalesTransactionPage from "./features/sales/components/SalesTransactionPage";
+import AuthLayout from "./components/auth/AuthLayout";
+import SignInPage from "./pages/SignInPage";
+import SignUpPage from "./pages/SignUpPage";
+import PlaceholderPage from "./components/ui/PlaceholderPage";
+import ProductListingPage from "./pages/ProductListingPage";
+import InventoryLayout from "./components/inventory/InventoryLayout";
+import InventoryHistoryPage from "./pages/InventoryHistoryPage";
+import InventoryListingPage from "./pages/InventoryListingPage";
+import SalesLayout from "./components/sales/SalesLayout";
+import SalesHistoryPage from "./pages/SalesHistoryPage";
+import SalesRecordingPage from "./pages/SalesRecordingPage";
+import SaleDetailPage from "./pages/SaleDetailPage";
+import SalesTransactionPage from "./pages/SalesTransactionPage";
 
 export default function App() {
   return (
