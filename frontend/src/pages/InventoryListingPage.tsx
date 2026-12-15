@@ -6,7 +6,11 @@ import { useFetch } from "../hooks/useFetch";
 import { useFilters } from "../hooks/useFilters";
 import { useModalTarget } from "../hooks/useModalTarget";
 import { usePagination } from "../hooks/usePagination";
-import { FilterToolbar, SelectFilter, toOptions } from "../components/ui/FilterBar";
+import {
+  FilterToolbar,
+  SelectFilter,
+  toOptions,
+} from "../components/ui/FilterBar";
 import { inventoryApi } from "../api/inventoryApi";
 import {
   emptyListingFilters,
@@ -25,8 +29,14 @@ export default function InventoryListingPage() {
 
   // Filters + pagination (client-side: the API returns everything)
   const { filters, update } = useFilters(emptyListingFilters);
-  const filtered = useMemo(() => filterListing(products, filters), [products, filters]);
-  const categoryOptions = useMemo(() => toOptions(products.map((p) => p.cat)), [products]);
+  const filtered = useMemo(
+    () => filterListing(products, filters),
+    [products, filters],
+  );
+  const categoryOptions = useMemo(
+    () => toOptions(products.map((p) => p.cat)),
+    [products],
+  );
   const { items, page, totalPages, goTo } = usePagination(filtered);
 
   // Modals
@@ -35,7 +45,10 @@ export default function InventoryListingPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <FilterToolbar search={filters.search} onSearchChange={(search) => update({ search })}>
+      <FilterToolbar
+        search={filters.search}
+        onSearchChange={(search) => update({ search })}
+      >
         <SelectFilter
           label="Category:"
           options={categoryOptions}
@@ -57,8 +70,13 @@ export default function InventoryListingPage() {
         onRowClick={view.show}
         loading={loading}
         error={error}
-        empty={{ title: "No products found.", description: "Add a product to start tracking stock." }}
-        footer={<Pagination page={page} totalPages={totalPages} onPageChange={goTo} />}
+        empty={{
+          title: "No products found.",
+          description: "Add a product to start tracking stock.",
+        }}
+        footer={
+          <Pagination page={page} totalPages={totalPages} onPageChange={goTo} />
+        }
       />
 
       <DetailSideModal

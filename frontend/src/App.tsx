@@ -13,6 +13,7 @@ import SalesHistoryPage from "./pages/SalesHistoryPage";
 import SalesRecordingPage from "./pages/SalesRecordingPage";
 import SaleDetailPage from "./pages/SaleDetailPage";
 import SalesTransactionPage from "./pages/SalesTransactionPage";
+import StocksPage from "./pages/StocksPage";
 
 export default function App() {
   return (
@@ -40,26 +41,21 @@ export default function App() {
           element={<ProductListingPage title="Products" />}
         ></Route>
         {/* Inventory */}
-        <Route
-          path="/inventory"
-          element={<InventoryLayout />}
-        >
-            <Route index element={<Navigate to="listing" replace />} />
-            <Route path="listing" element={<InventoryListingPage />} />
-            <Route path="history" element={<InventoryHistoryPage />} />
+        <Route path="/inventory" element={<InventoryLayout />}>
+          <Route index element={<Navigate to="listing" replace />} />
+          <Route path="listing" element={<InventoryListingPage />} />
+          <Route path="history" element={<InventoryHistoryPage />} />
         </Route>
         {/* Sales */}
-        <Route
-          path="/sales"
-          element={<SalesLayout />}
-        >
-            <Route index element={<Navigate to="recording" replace />} />
-            <Route path="recording" element={<SalesRecordingPage/>} />
-            <Route path="history" element={<SalesHistoryPage/>} />
+        <Route path="/sales" element={<SalesLayout />}>
+          <Route index element={<Navigate to="recording" replace />} />
+          <Route path="recording" element={<SalesRecordingPage />} />
+          <Route path="history" element={<SalesHistoryPage />} />
         </Route>
         <Route path="/sales/history/:saleId" element={<SaleDetailPage />} />
         <Route path="/sales/recording/new" element={<SalesTransactionPage />} />
 
+        <Route path="/stocks" element={<StocksPage title="Stocks Alert" />} />
         <Route
           path="/account"
           element={<PlaceholderPage title="Account" />}
