@@ -2,6 +2,8 @@ import type { Column } from "@/components/ui/DataTable";
 import { formatOrdinalDateTime } from "@/lib/format";
 import { ALERT_STATUS_LABEL } from "@/services/stockAlertFilters";
 import type { StockAlert } from "@/types/stockalert";
+import LimitedData from "./LimitedData";
+import StockChip from "./StockChip";
 
 // Status and "Limited data" are plain text for now; badges come later
 export const stockAlertColumns: Column<StockAlert>[] = [
@@ -24,7 +26,7 @@ export const stockAlertColumns: Column<StockAlert>[] = [
   { header: "SKU", render: (a) => a.sku, className: "w-[16%]" },
   {
     header: "Stock status",
-    render: (a) => ALERT_STATUS_LABEL[a.status],
+    render: (a) => <StockChip status={a.status} />,
     className: "w-[14%]",
   },
   { header: "Units", render: (a) => a.units, className: "w-[9%]" },
@@ -35,7 +37,7 @@ export const stockAlertColumns: Column<StockAlert>[] = [
   },
   {
     header: "Limited data",
-    render: (a) => (a.limitedData ? "Limited data" : ""),
+    render: (a) => (a.limitedData ? <LimitedData /> : ""),
     className: "w-[13%]",
   },
   {

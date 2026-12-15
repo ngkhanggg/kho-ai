@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { stockAlertsApi } from "@/api/stockAlertApi";
 import { stockAlertColumns } from "@/components/stock/stockAlertColumns";
 import ButtonWithoutIcon from "@/components/ui/ButtonWithoutIcon";
@@ -14,10 +14,14 @@ import {
   emptyStockAlertFilters,
   filterStockAlerts,
 } from "@/services/stockAlertFilters";
+import { StockAlert } from "@/types/stockalert";
+import { useModalTarget } from "@/hooks/useModalTarget";
+import StockDetailModal from "@/components/stock/StockDetailModal";
 
 export default function StocksPage({ title }: { title: string }) {
   // Data
   const { data, loading, error } = useFetch(stockAlertsApi.list);
+  let [allReadt, setAllReadt] = useState(false);
 
   // Read state changes on screen right away, then is sent to the API
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
@@ -26,6 +30,8 @@ export default function StocksPage({ title }: { title: string }) {
       (data ?? []).map((a) => (readIds.has(a.id) ? { ...a, read: true } : a)),
     [data, readIds],
   );
+  const unreadIds = alerts.filter((a) => !a.read).map((a) => a.id);
+
   const markRead = (ids: string[]) => {
     if (ids.length === 0) return;
     setReadIds((prev) => new Set([...prev, ...ids]));
@@ -42,6 +48,12 @@ export default function StocksPage({ title }: { title: string }) {
   );
   const { items, page, totalPages, goTo } = usePagination(filtered);
 
+  const detail = useModalTarget<StockAlert>();
+  const openDetail = (a: StockAlert) => {
+    markRead([a.id]);
+    detail.show(a);
+  };
+
   return (
     <div className="flex flex-col gap-10">
       <PageHeading title={title} />
@@ -52,7 +64,10 @@ export default function StocksPage({ title }: { title: string }) {
         >
           <ButtonWithoutIcon
             text="Mark all as read"
-            buttonStyle="button-small"
+            buttonStyle={
+              unreadIds.length > 0 ? "button-small" : " button-small-disabled"
+            }
+            disabled={unreadIds.length === 0}
             onClick={() =>
               markRead(alerts.filter((a) => !a.read).map((a) => a.id))
             }
@@ -69,7 +84,7 @@ export default function StocksPage({ title }: { title: string }) {
           columns={stockAlertColumns}
           data={items}
           getRowKey={(a) => a.id}
-          onRowClick={(a) => !a.read && markRead([a.id])}
+          onRowClick={openDetail}
           loading={loading}
           error={error}
           empty={
@@ -100,6 +115,11 @@ export default function StocksPage({ title }: { title: string }) {
           }
         />
       </main>
+      <StockDetailModal
+        alert={detail.target}
+        open={detail.open}
+        onClose={detail.close}
+      />
     </div>
   );
 }
