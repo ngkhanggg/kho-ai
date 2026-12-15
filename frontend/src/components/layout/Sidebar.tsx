@@ -2,31 +2,21 @@ import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import SidebarLink from "./SidebarLink";
 import { bottomNav, mainNav } from "./navItems";
-import { clearToken, getSession, logout } from "../../features/auth/api/authApi";
+import { useAuth } from "../../features/auth/AuthContext";
 import { useEffect, useState } from "react";
 import { SessionResponse } from "../../features/auth/types/types";
+import Modal from "../modals/Modal";
 
 export default function Sidebar() {
     const navigate = useNavigate();
-    const [sessionInfo, setSessionInfo] = useState<SessionResponse | null>(null);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const { session, logout } = useAuth();
 
-    function handleLogOut() {
-        // TODO: call POST /api/v1/auth/logout and delete the saved token
-        logout();
-        alert("logging out")
-        navigate('/signin')
+    async function handleLogOut() {
+    await logout();
+    setConfirmOpen(false);
+    navigate("/signin");
     }
-
-    // If not logged in, not allow access to dashboard
-    useEffect(() => {
-        getSession()
-            .then(setSessionInfo)
-            .catch(() => {
-                clearToken();
-                alert("you are not logged in")
-                navigate("/signin");
-            });
-    }, [navigate]);
 
     return (
         <aside className="sticky top-0 flex h-screen w-58 shrink-0 flex-col bg-surface-dim px-4 pb-6">
@@ -37,7 +27,7 @@ export default function Sidebar() {
 
                 <div className="flex flex-col ">
                     <span className="text-lg font-bold text-primary">KhoAI</span>
-                    <span className="text-xs ">{sessionInfo?.email}</span>
+                    <span className="text-xs ">{session?.email}</span>
                 </div>
 
             </div>
@@ -57,13 +47,23 @@ export default function Sidebar() {
 
                 <button
                 type="button"
-                onClick={handleLogOut}
+                onClick={() => setConfirmOpen(true)}
                 className="flex h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-sm font-medium text-error transition-colors hover:bg-error-container"
                 >
                     <LogOut size={24} />
                     Log Out
                 </button>
             </div>
+            <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} className="flex flex-col gap-2 items-center justify-center">
+                <LogOut size={40} />
+                <h2 className="text-xl font-semibold ">Log Out</h2>
+                <p className="mt-2">Are you sure you want to log out?</p>
+                <div className="mt-6 flex justify-end gap-3">
+                    {/* TODO: replace with button components when merge */}
+                    <button className="px-4 py-3 rounded-lg border border-outline text-sm font-semibold hover:bg-surface-container-high" onClick={() => setConfirmOpen(false)}>Cancel</button>
+                    <button className="px-4 py-3 rounded-lg text-sm font-semibold bg-primary hover:bg-primary-container text-white-text hover:text-on-surface" onClick={handleLogOut}>Log Out</button>
+                </div>
+            </Modal>
         </aside>
     )
 }

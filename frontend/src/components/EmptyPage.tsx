@@ -1,15 +1,17 @@
-import { ReactNode } from "react";
+import { ReactElement, ReactHTMLElement, ReactNode } from "react";
 
 export default function EmptyPage({
   icon,
   title,
   description,
-  action,
+  button_description,
+  onAction,
 }: {
   icon: ReactNode;
   title: string;
   description: string;
-  action?: ReactNode;
+  button_description?: string;
+  onAction?: () => void;
 }) {
   return (
     <section className="flex flex-1 justify-center items-center w-full h-full">
@@ -17,7 +19,12 @@ export default function EmptyPage({
         {icon}
         <h2 className="text-2xl font-semibold text-scrim-shadow">{title}</h2>
         <p className="text-sm text-scrim-shadow">{description}</p>
-        {action}
+        {/* TODO: When merge, replace this with button component instance */}
+        {button_description && (
+          <button className="bg-primary text-white-text cursor-pointer text-sm font-semibold px-4 py-3 rounded-lg" onClick={onAction}>
+            {button_description}
+          </button>
+        )}
       </div>
     </section>
   );
