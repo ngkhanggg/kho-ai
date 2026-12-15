@@ -8,7 +8,11 @@ import ProductListingPage from "./features/product/components/ProductListingPage
 import InventoryLayout from "./features/inventory/InventoryLayout";
 import InventoryHistoryPage from "./features/inventory/components/InventoryHistoryPage";
 import InventoryListingPage from "./features/inventory/components/InventoryListingPage";
-import RequireAuth from "./features/auth/components/RequireAuth";
+import SalesLayout from "./features/sales/SalesLayout";
+import SalesHistoryPage from "./features/sales/components/SalesHistoryPage";
+import SalesRecordingPage from "./features/sales/components/SalesRecordingPage";
+import SaleDetailPage from "./features/sales/components/SaleDetailPage";
+import SalesTransactionPage from "./features/sales/components/SalesTransactionPage";
 
 export default function App() {
   return (
@@ -20,42 +24,52 @@ export default function App() {
       </Route>
 
       {/* Main Features */}
-      <Route element={<RequireAuth />}>
-        <Route element={<AppLayout />}>
-          <Route
-            path="/dashboard"
-            element={<PlaceholderPage title="Dashboard" />}
-          ></Route>
-          <Route
-            path="/recommendation"
-            element={<PlaceholderPage title="Recommendations" />}
-          ></Route>
+      <Route element={<AppLayout />}>
+        <Route
+          path="/dashboard"
+          element={<PlaceholderPage title="Dashboard" />}
+        ></Route>
+        <Route
+          path="/recommendation"
+          element={<PlaceholderPage title="Recommendations" />}
+        ></Route>
 
-          {/* Product */}
-          <Route
-            path="/products"
-            element={<ProductListingPage title="Products" />}
-          ></Route>
-          <Route path="/inventory" element={<InventoryLayout />}>
+        {/* Product */}
+        <Route
+          path="/products"
+          element={<ProductListingPage title="Products" />}
+        ></Route>
+        {/* Inventory */}
+        <Route
+          path="/inventory"
+          element={<InventoryLayout />}
+        >
             <Route index element={<Navigate to="listing" replace />} />
             <Route path="listing" element={<InventoryListingPage />} />
             <Route path="history" element={<InventoryHistoryPage />} />
-          </Route>
-          <Route
-            path="/sales"
-            element={<PlaceholderPage title="Sales" />}
-          ></Route>
-          <Route
-            path="/account"
-            element={<PlaceholderPage title="Account" />}
-          ></Route>
-          <Route
-            path="/notifications"
-            element={<PlaceholderPage title="Notifications" />}
-          ></Route>
         </Route>
-        <Route path="/" element={<Navigate to="/dashboard" />}></Route>
+        {/* Sales */}
+        <Route
+          path="/sales"
+          element={<SalesLayout />}
+        >
+            <Route index element={<Navigate to="recording" replace />} />
+            <Route path="recording" element={<SalesRecordingPage/>} />
+            <Route path="history" element={<SalesHistoryPage/>} />
+        </Route>
+        <Route path="/sales/history/:saleId" element={<SaleDetailPage />} />
+        <Route path="/sales/recording/new" element={<SalesTransactionPage />} />
+
+        <Route
+          path="/account"
+          element={<PlaceholderPage title="Account" />}
+        ></Route>
+        <Route
+          path="/notifications"
+          element={<PlaceholderPage title="Notifications" />}
+        ></Route>
       </Route>
+      <Route path="/" element={<Navigate to="/signin" />}></Route>
     </Routes>
   );
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import DimmedCover from "../DimmedCover";
+import DimmedCover from "./DimmedCover";
 
 const SIZE = {
   md: "min-w-1/3 max-w-md rounded-xl p-6",

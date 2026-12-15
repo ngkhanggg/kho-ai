@@ -1,5 +1,5 @@
 import { Archive } from "lucide-react";
-import Modal from "../../../../components/modals/Modal";
+import Modal from "../../../../components/Modal";
 import type { Product } from "../../types/types";
 
 type DeleteFormProps = {
