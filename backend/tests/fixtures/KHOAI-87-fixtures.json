@@ -1,0 +1,275 @@
+{
+  "response": {
+    "counts": {
+      "low_stock": 1,
+      "overstock": 0,
+      "unread": 1
+    },
+    "items": [
+      {
+        "alert_id": "7ba78264-152a-4fc5-83fa-76ee89ac82cb",
+        "product_id": "c674814a-7145-4dac-b996-b4ecc280030c",
+        "product_name": "Cotton T-Shirt",
+        "quantity": 3,
+        "reorder_threshold": 3,
+        "forecast_period": "2027-01",
+        "forecast_demand": "100",
+        "forecast_quality": "VALID",
+        "alert_type": "LOW_STOCK",
+        "display_state": "LOW_STOCK",
+        "reason_code": "AT_OR_BELOW_THRESHOLD",
+        "acknowledged": false
+      }
+    ]
+  },
+  "forecasts": [
+    {
+      "shop_id": "30f44bf3-a076-4146-ba4d-5997057480e0",
+      "product_id": "c674814a-7145-4dac-b996-b4ecc280030c",
+      "period": "2027-01",
+      "demand": "100",
+      "run_at": "2026-12-16T00:00:00Z",
+      "expires_at": "2027-01-01T00:00:00Z",
+      "fallback": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "C01",
+      "quantities": [
+        0
+      ],
+      "threshold": 3,
+      "demand": "100",
+      "setup": "",
+      "expected": "Out of stock. One Low stock alert."
+    },
+    {
+      "id": "C02",
+      "quantities": [
+        2,
+        3
+      ],
+      "threshold": 3,
+      "demand": "100",
+      "setup": "Includes equality at T",
+      "expected": "Low stock. One alert for each case."
+    },
+    {
+      "id": "C03",
+      "quantities": [
+        4,
+        119,
+        120
+      ],
+      "threshold": 3,
+      "demand": "100",
+      "setup": "Includes equality at the overstock boundary",
+      "expected": "Normal. No alert."
+    },
+    {
+      "id": "C04",
+      "quantities": [
+        121
+      ],
+      "threshold": 3,
+      "demand": "100",
+      "setup": "",
+      "expected": "Overstock. One alert."
+    },
+    {
+      "id": "C05",
+      "quantities": [
+        2
+      ],
+      "threshold": 3,
+      "demand": "0",
+      "setup": "Both rules match",
+      "expected": "Low stock. One alert, counted once, with a conflict explanation."
+    },
+    {
+      "id": "C06",
+      "quantities": [
+        4
+      ],
+      "threshold": 3,
+      "demand": "0",
+      "setup": "",
+      "expected": "Overstock. One alert."
+    },
+    {
+      "id": "C07",
+      "quantities": [
+        4
+      ],
+      "threshold": 3,
+      "demand": null,
+      "setup": "Missing forecast",
+      "expected": "Overstock assessment unavailable. No alert."
+    },
+    {
+      "id": "C08",
+      "quantities": [
+        3
+      ],
+      "threshold": 3,
+      "demand": null,
+      "setup": "Missing forecast",
+      "expected": "Low stock remains active. Overstock assessment is unavailable."
+    },
+    {
+      "id": "C09",
+      "quantities": [
+        3
+      ],
+      "threshold": null,
+      "demand": "100",
+      "setup": "No saved threshold",
+      "expected": "Low stock using the default of 3."
+    },
+    {
+      "id": "C10",
+      "quantities": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "threshold": 0,
+      "demand": "100",
+      "setup": "Shop plans to sell through without replenishing. The item stays active.",
+      "expected": "At 0, display Out of stock and count one Low stock alert. At 1, 2, and 3, display Normal with no alert."
+    },
+    {
+      "id": "C11",
+      "quantities": [
+        120
+      ],
+      "threshold": 3,
+      "demand": "99.9",
+      "setup": "Fractional forecast fixture, if supported by the forecast contract",
+      "expected": "Overstock because `120 > 119.88`."
+    },
+    {
+      "id": "C12",
+      "quantities": [
+        121
+      ],
+      "threshold": 3,
+      "demand": "100",
+      "setup": "Under three months of history, valid fallback supplies D",
+      "expected": "Overstock with **Limited data**."
+    },
+    {
+      "id": "C13",
+      "quantities": [
+        121
+      ],
+      "threshold": 3,
+      "demand": "100",
+      "setup": "Run separately with an expired forecast, invalid forecast, wrong shop, wrong product, or wrong target month. No other valid forecast is available.",
+      "expected": "Overstock assessment unavailable in each case. No alert."
+    },
+    {
+      "id": "C14",
+      "quantities": [
+        null
+      ],
+      "threshold": 3,
+      "demand": "100",
+      "setup": "No stock record",
+      "expected": "Stock unknown. No new alert."
+    },
+    {
+      "id": "C15",
+      "quantities": [
+        121
+      ],
+      "threshold": 3,
+      "demand": "100",
+      "setup": "Archived item",
+      "expected": "Item excluded. No alert."
+    },
+    {
+      "id": "C16",
+      "quantities": [
+        121
+      ],
+      "threshold": 3,
+      "demand": "120",
+      "setup": "Older valid forecast was 100. Latest valid forecast is 120.",
+      "expected": "Normal using the latest forecast."
+    },
+    {
+      "id": "C17",
+      "quantities": [
+        1
+      ],
+      "threshold": 0,
+      "demand": "0",
+      "setup": "Active sell-through item with a valid zero forecast",
+      "expected": "Overstock. One Overstock alert and zero Low stock alerts."
+    },
+    {
+      "id": "C18",
+      "quantities": [
+        1
+      ],
+      "threshold": 0,
+      "demand": null,
+      "setup": "Active sell-through item with no forecast",
+      "expected": "Overstock assessment unavailable. No alert."
+    }
+  ],
+  "mock_snapshot": {
+    "counts": {
+      "low_stock": 1,
+      "overstock": 1,
+      "unread": 1
+    },
+    "items": [
+      {
+        "alert_id": "7ba78264-152a-4fc5-83fa-76ee89ac82cb",
+        "product_id": "c674814a-7145-4dac-b996-b4ecc280030c",
+        "product_name": "Cotton T-Shirt",
+        "quantity": 0,
+        "reorder_threshold": 0,
+        "forecast_period": "2027-01",
+        "forecast_demand": "100",
+        "forecast_quality": "VALID",
+        "alert_type": "LOW_STOCK",
+        "display_state": "OUT_OF_STOCK",
+        "reason_code": "ZERO_STOCK",
+        "acknowledged": true
+      },
+      {
+        "alert_id": "7ba78264-152a-4fc5-83fa-76ee89ac82cc",
+        "product_id": "c674814a-7145-4dac-b996-b4ecc280030d",
+        "product_name": "Denim jacket",
+        "quantity": 121,
+        "reorder_threshold": 3,
+        "forecast_period": "2027-01",
+        "forecast_demand": "100",
+        "forecast_quality": "LIMITED_DATA",
+        "alert_type": "OVERSTOCK",
+        "display_state": "OVERSTOCK",
+        "reason_code": "ABOVE_FORECAST_LIMIT",
+        "acknowledged": false
+      },
+      {
+        "alert_id": null,
+        "product_id": "c674814a-7145-4dac-b996-b4ecc280030e",
+        "product_name": "Linen trousers",
+        "quantity": 4,
+        "reorder_threshold": 3,
+        "forecast_period": "2027-01",
+        "forecast_demand": null,
+        "forecast_quality": "UNAVAILABLE",
+        "alert_type": null,
+        "display_state": "OVERSTOCK_UNAVAILABLE",
+        "reason_code": "FORECAST_UNAVAILABLE",
+        "acknowledged": null
+      }
+    ]
+  }
+}

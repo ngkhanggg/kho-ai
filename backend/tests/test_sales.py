@@ -1,92 +1,12 @@
-from urllib import response
 import uuid
-from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
-import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
-from app.db import Base
 from app.main import app
-from app.models import InventoryItem, Product, SaleItem, SalesRecord, Shop, User
-from app.sessions import AccessSession, require_active_session
-
-from app.inventory_router import get_inventory_repo
-from app.main import app
-from app.sessions import AccessSession, require_active_session
-from app.db import Base, make_engine
-from app.models import InventoryItem, Shop, User , Product, InventoryAdjustment
-from app.db import Base,get_db
-
-@pytest.fixture
-def sales_ctx(tmp_path, monkeypatch):
-    DATABASE_URL = f"sqlite:///{tmp_path}/test.db"
-    monkeypatch.setenv("DATABASE_URL", DATABASE_URL)
-
-    engine = create_engine(
-        DATABASE_URL, connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
-    try:
-        Base.metadata.create_all(engine) # Create tables in the test database
-
-        # Seed the database with a shop, user, and product
-        shop_id = uuid.uuid4()
-        user_id = uuid.uuid4()
-        product_id = uuid.UUID(int=1)  # Use a fixed UUID for the product for consistency in tests
-
-        # Create a session for the user
-        with Session(engine) as db:
-            # Create a shop
-            db.add(Shop(shop_id=shop_id, name="Test Shop"))
-            db.flush()  # Flush to get the shop_id if needed
-
-            db.add(
-                User(
-                    user_id=user_id,
-                    shop_id=shop_id,
-                    full_name="Test User",
-                    email="owner@khoai.vn",
-                    password_hash="unused_in_test",
-                )
-            )
-            db.add(
-                Product(
-                    product_id=product_id,
-                    shop_id=shop_id,
-                    product_name="Kill me",
-                    sku="KILLME",
-                    product_category="Physical",
-                    unit_price=Decimal("12500.00"),
-                )
-            )
-            db.add(
-                InventoryItem(
-                    product_id=product_id,
-                    shop_id=shop_id,
-                    stock_quantity=10,
-                )
-            )
-            db.commit()  # Commit the changes to the database
-
-        session = AccessSession(
-            sub=user_id,
-            shop_id=shop_id,
-            email="owner@khoai.vn",
-            jti=uuid.uuid4(),
-            exp=datetime.now(timezone.utc) + timedelta(hours=1),
-        )
-
-        # Override the dependencies in the FastAPI app to use the test database and session
-        monkeypatch.setitem(
-            app.dependency_overrides, require_active_session, lambda: session
-        )
-        with TestClient(app) as client:
-            yield client, engine, shop_id, product_id  # Provide the test client, engine, shop_id, and product_id to the test
-    finally:
-        engine.dispose()  # Dispose the engine after the test
+from app.models import InventoryAdjustment, InventoryItem, Product, SaleItem, SalesRecord, StockAlert
 
 """
 The 3 tests below are designed to validate the sales recording functionality of the application.
@@ -364,7 +284,7 @@ def test_record_sale_rolls_back_on_inventory_adjustment_error(sales_ctx, monkeyp
         "items": [
             {
                 "product_id": str(product_id1),
-                "quantity": 2,
+                "quantity": 7,
                 "selling_price": "12500.00",
             },
             {
@@ -392,5 +312,5 @@ def test_record_sale_rolls_back_on_inventory_adjustment_error(sales_ctx, monkeyp
         assert stock_b.stock_quantity == 5   # Original stock quantity for product B
 
         # Assert that no sale record or sale items were created due to rollback
-        for model in (SalesRecord, SaleItem, InventoryAdjustment):
+        for model in (SalesRecord, SaleItem, InventoryAdjustment, StockAlert):
             assert db.scalars(select(model)).first() is None  # No records should have been created due to rollback
