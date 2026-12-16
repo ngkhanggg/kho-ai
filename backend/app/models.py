@@ -126,12 +126,14 @@ class Product(Base):
     __tablename__ = "products"
     __table_args__ = (
         UniqueConstraint("shop_id", "sku", name="uq_products_shop_id_sku"),
+        CheckConstraint("reorder_threshold >= 0", name="ck_product_threshold"),
     )
 
     product_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     shop_id: Mapped[UUID] = mapped_column(
         ForeignKey("shops.shop_id"), index=True
     )
+    reorder_threshold: Mapped[int | None] = mapped_column(Integer)
     image_object_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     product_name: Mapped[str] = mapped_column(Text)
     sku: Mapped[str] = mapped_column(Text)
@@ -176,3 +178,22 @@ class SaleItem(Base):
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     selling_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+
+
+class StockAlert(Base):
+    __tablename__ = "stock_alerts"
+    __table_args__ = (
+        Index(
+            "uq_current_stock_alert", "shop_id", "product_id", unique=True,
+            postgresql_where=text("resolved_at IS NULL"),
+            sqlite_where=text("resolved_at IS NULL"),
+        ),
+    )
+
+    alert_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    shop_id: Mapped[UUID] = mapped_column(ForeignKey("shops.shop_id"))
+    product_id: Mapped[UUID] = mapped_column(ForeignKey("products.product_id", ondelete="CASCADE"))
+    alert_type: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
