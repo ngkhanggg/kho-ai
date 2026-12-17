@@ -1,0 +1,15 @@
+# Setup + be sure frontend & backend server is running
+cd e2e
+python -m venv .venv  
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# all tests, headless
+pytest
+
+# watch the browser
+$env:HEADLESS="0"
+pytest
+
+ # single file
+pytest sales/test_1_sales_recording.py
