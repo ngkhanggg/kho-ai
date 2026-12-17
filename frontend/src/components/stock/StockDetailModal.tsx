@@ -3,13 +3,11 @@ import SideModal from "@/components/modals/SideModal";
 import DataTable, { type Column } from "@/components/ui/DataTable";
 import StockChip from "./StockChip";
 import type { StockAlert } from "@/types/stockalert";
+import { ALERT_STATUS_LABEL } from "@/services/stockAlertFilters";
+import { formatOrdinalDateTime } from "@/lib/format";
+import LimitedData from "./LimitedData";
 
 type HistoryRow = { event: string; time: string };
-
-const HISTORY: HistoryRow[] = [
-  { event: "Low stock alert created", time: "Today 10:02" },
-  { event: "Stock changed 3 → 2 (sale)", time: "Today 10:02" },
-];
 
 const historyColumns: Column<HistoryRow>[] = [
   { header: "Event", render: (r) => r.event, className: "w-2/3" },
@@ -18,8 +16,11 @@ const historyColumns: Column<HistoryRow>[] = [
 
 const LEGEND = [
   { color: "bg-error-container", label: "Out of stock · 0 units" },
-  { color: "bg-warning-container", label: "Low stock · 1–3 units" },
-  { color: "bg-safe-container", label: "Normal stock · 4–120 units" },
+  {
+    color: "bg-warning-container",
+    label: "Low stock · at or below reorder point",
+  },
+  { color: "bg-safe-container", label: "Normal stock · up to limit" },
   { color: "bg-primary-container", label: "Overstock · above limit" },
   {
     color: "border border-dashed border-outline",
@@ -43,6 +44,16 @@ export default function StockDetailModal({
   open,
   onClose,
 }: StockDetailModalProps) {
+  const reorderAt = alert?.reorderAt ?? "—";
+  const history: HistoryRow[] = alert
+    ? [
+        {
+          event: `${ALERT_STATUS_LABEL[alert.status]} alert created`,
+          time: formatOrdinalDateTime(alert.createdAt),
+        },
+      ]
+    : [];
+
   return (
     <SideModal open={open} onClose={onClose} title={alert?.productName ?? ""}>
       {alert && (
@@ -50,7 +61,10 @@ export default function StockDetailModal({
           {/* Header */}
           <div className="flex flex-col items-start gap-3">
             <p className="text-sm text-on-surface-variant">SKU {alert.sku}</p>
-            <StockChip status={alert.status} />
+            <div className="flex items-center gap-2">
+              <StockChip status={alert.status} />
+              {alert.limitedData && <LimitedData />}
+            </div>
           </div>
 
           {/* Metrics */}
@@ -66,7 +80,7 @@ export default function StockDetailModal({
                     · units
                   </span>
                 </dt>
-                <dd className="font-semibold">2</dd>
+                <dd className="font-semibold">{alert.units}</dd>
               </div>
               <div className="flex justify-between">
                 <dt>
@@ -75,7 +89,7 @@ export default function StockDetailModal({
                     · units · saved
                   </span>
                 </dt>
-                <dd className="font-semibold">3</dd>
+                <dd className="font-semibold">{reorderAt}</dd>
               </div>
               <div className="flex justify-between">
                 <dt>
@@ -107,7 +121,7 @@ export default function StockDetailModal({
             <h2 className="text-lg font-semibold">Where stock sits</h2>
             <div className="px-2">
               <p className="ml-[13%] w-fit text-center text-xs font-semibold">
-                2 units
+                {alert.units} units
                 <br />▼
               </p>
               <div className="flex h-2 overflow-hidden rounded-full">
@@ -118,7 +132,7 @@ export default function StockDetailModal({
               </div>
               <div className="mt-1 flex justify-between text-xs">
                 <span>0</span>
-                <span>T = 3</span>
+                <span>T = {reorderAt}</span>
                 <span>Limit 120</span>
               </div>
             </div>
@@ -126,7 +140,7 @@ export default function StockDetailModal({
             <div className={`${card} flex flex-col gap-2 p-3 text-xs`}>
               <p className="font-semibold">How to read the gauge</p>
               <p>▼ Current stock: units on hand</p>
-              <p>T = 3: low-stock threshold of 3 units</p>
+              <p>T = {reorderAt}: low-stock threshold</p>
               <p>Limit 120: maximum recommended stock of 120 units</p>
               <ul className="grid grid-cols-2 gap-1">
                 {LEGEND.map((l) => (
@@ -145,11 +159,12 @@ export default function StockDetailModal({
           <section className="flex gap-2 rounded-xl border-l-4 border-on-warning-container bg-warning-container p-3 text-on-warning-container">
             <CircleAlert size={18} className="mt-0.5 shrink-0" />
             <div className="text-sm">
-              <p className="font-semibold">Why Low stock?</p>
+              <p className="font-semibold">
+                Why {ALERT_STATUS_LABEL[alert.status]}?
+              </p>
               <p>
-                You have 2 units left. That is below your reorder threshold of
-                3, even though demand is forecast at zero. Low stock takes
-                priority.
+                You have {alert.units} units on hand. Your reorder threshold is{" "}
+                {reorderAt}.
               </p>
             </div>
           </section>
@@ -159,7 +174,7 @@ export default function StockDetailModal({
             <h2 className="font-semibold">History</h2>
             <DataTable
               columns={historyColumns}
-              data={HISTORY}
+              data={history}
               getRowKey={(r) => r.event}
             />
           </section>
