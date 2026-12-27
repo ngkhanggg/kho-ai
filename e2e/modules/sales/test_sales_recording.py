@@ -1,8 +1,8 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
-from conftest import open_page, to_number, TIMEOUT
 from selenium.webdriver.common.keys import Keys
+from conftest import open_page, to_number, TIMEOUT, select_first_sale_product
 
 def test_record_sale_contain_single_product(logged_in):
     driver = logged_in
@@ -89,4 +89,16 @@ def test_sale_exceed_stock_rejected(logged_in):
     # The sale should be rejected
     wait.until(EC.visibility_of_element_located((By.CLASS_NAME, "text-error")))
     assert "/sales/history" not in driver.current_url
-         
+
+
+# the function to test
+# Reminder: pytest file::(function) -s
+
+def test_function(logged_in):
+    driver = logged_in
+    open_page(driver, "/sales/recording")
+    
+    firstProduct = select_first_sale_product(driver)
+
+    print("\n-------Console-------\n")
+    print(firstProduct["sku"])
