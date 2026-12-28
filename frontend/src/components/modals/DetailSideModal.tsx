@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import SideModal from "./SideModal";
+import SideModal from "@/components/modals/SideModal";
 
 export type Field<T> = {
   label: string;

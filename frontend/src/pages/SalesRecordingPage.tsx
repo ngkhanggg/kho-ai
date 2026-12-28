@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { SearchBar } from "../components/ui/FilterBar";
-import DataTableSection from "../components/ui/DataTableSection";
-import Pagination from "../components/pagination/Pagination";
-import { usePageParam } from "../hooks/usePageParam";
-import { useSelection } from "../hooks/useSelection";
-import { recordingColumns } from "../components/sales/recordingColumns";
-import { useProductListing } from "../hooks/useSaleListing";
-import ButtonWithIcon from "../components/ui/ButtonWithIcon";
+import { SearchBar } from "@/components/ui/FilterBar";
+import DataTableSection from "@/components/ui/DataTableSection";
+import Pagination from "@/components/pagination/Pagination";
+import { usePageParam } from "@/hooks/usePageParam";
+import { useSelection } from "@/hooks/useSelection";
+import { recordingColumns } from "@/components/sales/recordingColumns";
+import { useProductListing } from "@/hooks/useSaleListing";
+import ButtonWithIcon from "@/components/ui/ButtonWithIcon";
 import { Plus } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 

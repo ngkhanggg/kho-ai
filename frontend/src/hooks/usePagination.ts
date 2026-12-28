@@ -1,4 +1,4 @@
-import { usePageParam } from "./usePageParam";
+import { usePageParam } from "@/hooks/usePageParam";
 
 // Client-side pagination: the whole list is in memory, we show one slice of it.
 // (For server-side pagination, use usePageParam directly - see useInventoryHistory.)

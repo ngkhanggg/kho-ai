@@ -1,4 +1,4 @@
-import type { HistoryQuery } from "../types/inventory";
+import type { HistoryQuery } from "@/types/inventory";
 
 export const emptyHistoryQuery: HistoryQuery = {
   search: "",

@@ -1,5 +1,5 @@
-import { type Option, toOptions } from "../components/ui/FilterBar";
-import type { Product } from "../types/product";
+import { type Option, toOptions } from "@/components/ui/FilterBar";
+import type { Product } from "@/types/product";
 
 export type ProductStatus = "active" | "inactive";
 

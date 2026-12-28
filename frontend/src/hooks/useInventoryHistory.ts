@@ -1,6 +1,6 @@
-import { useFetch } from "./useFetch";
-import { inventoryApi } from "../api/inventoryApi";
-import type { HistoryQuery } from "../types/inventory";
+import { useFetch } from "@/hooks/useFetch";
+import { inventoryApi } from "@/api/inventoryApi";
+import type { HistoryQuery } from "@/types/inventory";
 
 export function useInventoryHistory(filters: HistoryQuery, page: number, pageSize = 10) {
   const { data, loading, error } = useFetch(

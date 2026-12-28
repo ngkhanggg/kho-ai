@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import type { NavItem } from "./navItems";
+import type { NavItem } from "@/components/layout/navItems";
 
 export default function SidebarLink({ label, to, icon: Icon }: NavItem) {
     return (

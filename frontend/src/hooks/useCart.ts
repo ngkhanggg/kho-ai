@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CartLine, SalesRecordingRow } from "../types/sales";
+import { CartLine, SalesRecordingRow } from "@/types/sales";
 
 export function useCart() {
   const [lines, setLines] = useState<CartLine[]>([]);

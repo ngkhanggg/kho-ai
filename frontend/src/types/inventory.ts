@@ -1,4 +1,4 @@
-import type { Product } from "./product";
+import type { Product } from "@/types/product";
 
 export type AdjustmentType = "increase" | "decrease" | "set";
 export type HistoryQuery = HistoryFilters & { productId: string };

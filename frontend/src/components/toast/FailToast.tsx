@@ -1,5 +1,5 @@
 import { CircleX } from "lucide-react";
-import ToastShell, { type ToastProps } from "./ToastShell";
+import ToastShell, { type ToastProps } from "@/components/toast/ToastShell";
 
 export default function FailToast({  text="Fail", description, onClose }: ToastProps) {
   return (

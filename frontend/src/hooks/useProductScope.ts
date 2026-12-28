@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { NAME_PARAM, PRODUCT_PARAM } from "../services/historyLink";
+import { NAME_PARAM, PRODUCT_PARAM } from "@/services/historyLink";
 
 // "Show only this product's history". Lives in the URL, so the link can be
 // shared, survives refresh, and Back/Forward work.
