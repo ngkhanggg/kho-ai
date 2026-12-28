@@ -1,3 +1,4 @@
+import khoaiIcon from "../../assets/khoai-icon.svg";
 import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import SidebarLink from "./SidebarLink";
@@ -32,12 +33,11 @@ export default function Sidebar() {
         <aside className="sticky top-0 flex h-screen w-58 shrink-0 flex-col bg-surface-dim px-4 pb-6">
             {/* Logo + brand name */}
             <div className="flex h-20 items-end gap-4 border-b border-outline-variant px-4 pb-3">
-                {/* Placeholder logo */}
-                <div className="size-10 bg-on-surface"></div> 
+                <img src={khoaiIcon} alt="" className="size-10 shrink-0" />
 
-                <div className="flex flex-col ">
+                <div className="flex min-w-0 flex-col">
                     <span className="text-lg font-bold text-primary">KhoAI</span>
-                    <span className="text-xs ">{sessionInfo?.email}</span>
+                    <span className="truncate text-xs" title={sessionInfo?.email}>{sessionInfo?.email}</span>
                 </div>
 
             </div>
