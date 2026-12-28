@@ -1,3 +1,4 @@
+import RequireAuth from "@/components/auth/RequireAuth";
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "@/components/layout/AppLayout";
 import AuthLayout from "@/components/auth/AuthLayout";
@@ -24,50 +25,52 @@ export default function App() {
       </Route>
 
       {/* Main Features */}
-      <Route element={<AppLayout />}>
-        <Route
-          path="/dashboard"
-          element={<PlaceholderPage title="Dashboard" />}
-        ></Route>
-        <Route
-          path="/recommendation"
-          element={<PlaceholderPage title="Recommendations" />}
-        ></Route>
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route
+            path="/dashboard"
+            element={<PlaceholderPage title="Dashboard" />}
+          ></Route>
+          <Route
+            path="/recommendation"
+            element={<PlaceholderPage title="Recommendations" />}
+          ></Route>
 
-        {/* Product */}
-        <Route
-          path="/products"
-          element={<ProductListingPage title="Products" />}
-        ></Route>
-        {/* Inventory */}
-        <Route
-          path="/inventory"
-          element={<InventoryLayout />}
-        >
-            <Route index element={<Navigate to="listing" replace />} />
-            <Route path="listing" element={<InventoryListingPage />} />
-            <Route path="history" element={<InventoryHistoryPage />} />
-        </Route>
-        {/* Sales */}
-        <Route
-          path="/sales"
-          element={<SalesLayout />}
-        >
-            <Route index element={<Navigate to="recording" replace />} />
-            <Route path="recording" element={<SalesRecordingPage/>} />
-            <Route path="history" element={<SalesHistoryPage/>} />
-        </Route>
-        <Route path="/sales/history/:saleId" element={<SaleDetailPage />} />
-        <Route path="/sales/recording/new" element={<SalesTransactionPage />} />
+          {/* Product */}
+          <Route
+            path="/products"
+            element={<ProductListingPage title="Products" />}
+          ></Route>
+          {/* Inventory */}
+          <Route
+            path="/inventory"
+            element={<InventoryLayout />}
+          >
+              <Route index element={<Navigate to="listing" replace />} />
+              <Route path="listing" element={<InventoryListingPage />} />
+              <Route path="history" element={<InventoryHistoryPage />} />
+          </Route>
+          {/* Sales */}
+          <Route
+            path="/sales"
+            element={<SalesLayout />}
+          >
+              <Route index element={<Navigate to="recording" replace />} />
+              <Route path="recording" element={<SalesRecordingPage/>} />
+              <Route path="history" element={<SalesHistoryPage/>} />
+          </Route>
+          <Route path="/sales/history/:saleId" element={<SaleDetailPage />} />
+          <Route path="/sales/recording/new" element={<SalesTransactionPage />} />
 
-        <Route
-          path="/account"
-          element={<PlaceholderPage title="Account" />}
-        ></Route>
-        <Route
-          path="/notifications"
-          element={<PlaceholderPage title="Notifications" />}
-        ></Route>
+          <Route
+            path="/account"
+            element={<PlaceholderPage title="Account" />}
+          ></Route>
+          <Route
+            path="/notifications"
+            element={<PlaceholderPage title="Notifications" />}
+          ></Route>
+        </Route>
       </Route>
       <Route path="/" element={<Navigate to="/signin" />}></Route>
     </Routes>

@@ -1,12 +1,15 @@
+import { errorMessage } from "@/lib/apiErrors";
 import khoaiIcon from "@/assets/khoai-icon.svg";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { login } from "@/api/authApi";
+import { useAuth } from "@/components/auth/AuthContext";
+
 import { validateLogin } from "@/services/validation";
 
 export default function SignInPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -48,7 +51,7 @@ export default function SignInPage() {
       await login(payload);
       navigate("/dashboard");
     } catch (err) {
-      setError((err as Error).message);
+      setError(errorMessage(err));
     } finally {
       setLoading(false);
     }

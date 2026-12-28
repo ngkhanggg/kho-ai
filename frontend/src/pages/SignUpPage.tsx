@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/apiErrors";
 import khoaiIcon from "@/assets/khoai-icon.svg";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
@@ -61,7 +62,7 @@ export default function SignUpPage() {
             alert("Account created successfully")
             navigate("/signin");
         } catch (err) {
-            setError((err as Error).message);
+            setError(errorMessage(err));
         } finally {
             setLoading(false);
         }
