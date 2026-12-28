@@ -1,4 +1,4 @@
-import khoaiIcon from "../../assets/khoai-icon.svg";
+import khoaiIcon from "@/assets/khoai-icon.svg";
 import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import SidebarLink from "./SidebarLink";
