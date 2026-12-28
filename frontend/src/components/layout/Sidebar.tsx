@@ -1,10 +1,10 @@
 import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import SidebarLink from "./SidebarLink";
-import { bottomNav, mainNav } from "./navItems";
-import { clearToken, getSession, logout } from "../../api/authApi";
+import SidebarLink from "@/components/layout/SidebarLink";
+import { bottomNav, mainNav } from "@/components/layout/navItems";
+import { clearToken, getSession, logout } from "@/api/authApi";
 import { useEffect, useState } from "react";
-import { SessionResponse } from "../../types/auth";
+import { SessionResponse } from "@/types/auth";
 
 export default function Sidebar() {
     const navigate = useNavigate();

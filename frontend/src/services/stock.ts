@@ -1,4 +1,4 @@
-import type { StockStatus } from "../types/inventory";
+import type { StockStatus } from "@/types/inventory";
 
 // Placeholder rule: the mock data treats 15 as Low and 34 as Normal.
 // Confirm the real threshold with the team / backend.

@@ -1,13 +1,13 @@
-import { gMVNImageUrl } from "../assets/mockData";
-import { ApiError } from "../lib/apiErrors";
-import { dayEnd, dayStart } from "../lib/dateRange";
-import { api } from "../lib/http";
+import { gMVNImageUrl } from "@/assets/mockData";
+import { ApiError } from "@/lib/apiErrors";
+import { dayEnd, dayStart } from "@/lib/dateRange";
+import { api } from "@/lib/http";
 import type {
   SaleDetail,
   SaleItemRow,
   SalesHistoryQuery,
   SaleSummaryRow,
-} from "../types/sales";
+} from "@/types/sales";
 
 const BASE = "/api/v1/sales";
 

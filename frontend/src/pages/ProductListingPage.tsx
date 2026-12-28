@@ -1,26 +1,26 @@
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
-import DataTableSection from "../components/ui/DataTableSection";
-import DetailSideModal from "../components/modals/DetailSideModal";
-import PageHeading from "../components/ui/PageHeading";
-import Pagination from "../components/pagination/Pagination";
-import { useFetch } from "../hooks/useFetch";
-import { useFilters } from "../hooks/useFilters";
-import { useModalTarget } from "../hooks/useModalTarget";
-import { usePagination } from "../hooks/usePagination";
-import { errorMessage } from "../lib/apiErrors";
-import { productsApi } from "../api/productsApi";
+import DataTableSection from "@/components/ui/DataTableSection";
+import DetailSideModal from "@/components/modals/DetailSideModal";
+import PageHeading from "@/components/ui/PageHeading";
+import Pagination from "@/components/pagination/Pagination";
+import { useFetch } from "@/hooks/useFetch";
+import { useFilters } from "@/hooks/useFilters";
+import { useModalTarget } from "@/hooks/useModalTarget";
+import { usePagination } from "@/hooks/usePagination";
+import { errorMessage } from "@/lib/apiErrors";
+import { productsApi } from "@/api/productsApi";
 import {
   categoryOptionsOf,
   emptyProductFilters,
   filterProducts,
-} from "../services/productFilters";
-import type { Product } from "../types/product";
-import DeleteForm from "../components/product/forms/DeleteForm";
-import ProductForm from "../components/product/forms/ProductForm";
-import { productDetailFields, ProductDetailImage } from "../components/product/productDetail";
-import { productColumns } from "../components/product/productColumns";
-import TableControl from "../components/product/TableControl";
+} from "@/services/productFilters";
+import type { Product } from "@/types/product";
+import DeleteForm from "@/components/product/forms/DeleteForm";
+import ProductForm from "@/components/product/forms/ProductForm";
+import { productDetailFields, ProductDetailImage } from "@/components/product/productDetail";
+import { productColumns } from "@/components/product/productColumns";
+import TableControl from "@/components/product/TableControl";
 
 export default function ProductListingPage({ title }: { title: string }) {
   // Data

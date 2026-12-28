@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
-import Sidebar from "./Sidebar";
-import ToastProvider from "../toast/ToastProvider";
+import Sidebar from "@/components/layout/Sidebar";
+import ToastProvider from "@/components/toast/ToastProvider";
 
 export default function AppLayout() {
   return (

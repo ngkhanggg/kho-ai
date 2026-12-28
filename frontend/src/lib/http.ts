@@ -1,4 +1,4 @@
-import { toApiError } from "./apiErrors";
+import { toApiError } from "@/lib/apiErrors";
 
 type Options = { method?: string; body?: unknown; signal?: AbortSignal };
 

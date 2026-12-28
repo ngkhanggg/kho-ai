@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePageParam } from "./usePageParam";
+import { usePageParam } from "@/hooks/usePageParam";
 
 // Filter state for any table. Changing a filter always returns to page 1,
 // because the current page may not exist in the filtered result.

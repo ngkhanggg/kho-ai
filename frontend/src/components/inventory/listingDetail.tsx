@@ -1,4 +1,4 @@
-import type { Field } from "../../components/modals/DetailSideModal";
+import type { Field } from "@/components/modals/DetailSideModal";
 import type { StockedProduct } from "@/types/inventory";
 import { Link } from "react-router-dom";
 import { historyPathFor } from "@/services/historyLink";

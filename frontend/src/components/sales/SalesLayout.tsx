@@ -1,7 +1,7 @@
 import { Outlet } from "react-router-dom"
-import PageHeading from "../ui/PageHeading"
-import TabBar from "../ui/TabBarLink"
-import { salesTabs } from "./salesTab"
+import PageHeading from "@/components/ui/PageHeading"
+import TabBar from "@/components/ui/TabBarLink"
+import { salesTabs } from "@/components/sales/salesTab"
 
 export default function SalesLayout() {
     return (
