@@ -1,4 +1,4 @@
-import khoaiIcon from "../assets/khoai-icon.svg";
+import khoaiIcon from "@/assets/khoai-icon.svg";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
