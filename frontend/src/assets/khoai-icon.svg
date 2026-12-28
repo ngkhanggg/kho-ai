@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="KhoAI">
+  <rect width="128" height="128" rx="34" fill="#FFDFC5"/>
+  <ellipse cx="66" cy="111" rx="40" ry="6" fill="#F6B783"/>
+  <g transform="translate(16 13)" stroke="#572712" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Curled tail -->
+    <path fill="#FFF3E8" stroke="none" d="M78 5C69 1 59 4 53 11C47 19 57 27 64 19Q68 15 73 16L78 5Z"/>
+    <path fill="#F29959" stroke="none" d="M78 5C95 12 99 33 85 54L73 44C82 31 82 20 73 16Q71 9 78 5Z"/>
+    <path fill="none" d="M78 5C95 12 99 33 85 54L73 44C82 31 82 20 73 16Q68 15 64 19C57 27 47 19 53 11C59 4 69 1 78 5Z"/>
+    <path fill="#FFF3E8" d="M20 73Q11 68 16 55Q3 45 17 32L21 18L31 27L36 26L40 13L50 27Q57 29 60 35C84 24 97 51 87 68L69 76Z"/>
+    <path fill="#F29A60" stroke="none" d="M62 37Q68 39 71 45C77 55 88 47 84 42Q77 31 62 37ZM19 34L22 22L29 29ZM38 28L41 18L48 29Z"/>
+    <!-- Face and paws -->
+    <g stroke-width="3.4" fill="none">
+      <path d="M19 39L25 37M44 34L50 32M30 43Q33 46 35 41Q39 44 41 40M5 46L13 44M7 51L14 48M55 37L62 35M56 41H63"/>
+      <path stroke-width="4.6" d="M23 39V41M48 34V36"/>
+      <path stroke="#FFB780" d="M20 47L23 46M49 42L52 41"/>
+      <path d="M26 62Q35 60 37 70Q39 59 50 60"/>
+      <path stroke="#D96528" stroke-width="4.2" d="M4 26L10 27M8 15L13 19M18 7L20 12"/>
+    </g>
+    <!-- Box -->
+    <path fill="#F39554" d="M13 69L70 72L90 65L84 90L68 97L18 94Z"/>
+    <path fill="#D46A30" stroke="none" d="M72 74L86.5 69L81.8 88L69.5 94Z"/>
+  </g>
+</svg>
