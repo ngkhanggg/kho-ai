@@ -1,19 +1,20 @@
 import RequireAuth from "@/components/auth/RequireAuth";
 import { Navigate, Route, Routes } from "react-router-dom";
-import AppLayout from "@/components/layout/AppLayout";
-import AuthLayout from "@/components/auth/AuthLayout";
-import SignInPage from "@/pages/SignInPage";
-import SignUpPage from "@/pages/SignUpPage";
-import PlaceholderPage from "@/components/ui/PlaceholderPage";
-import ProductListingPage from "@/pages/ProductListingPage";
-import InventoryLayout from "@/components/inventory/InventoryLayout";
-import InventoryHistoryPage from "@/pages/InventoryHistoryPage";
-import InventoryListingPage from "@/pages/InventoryListingPage";
-import SalesLayout from "@/components/sales/SalesLayout";
-import SalesHistoryPage from "@/pages/SalesHistoryPage";
-import SalesRecordingPage from "@/pages/SalesRecordingPage";
-import SaleDetailPage from "@/pages/SaleDetailPage";
-import SalesTransactionPage from "@/pages/SalesTransactionPage";
+import AppLayout from "./components/layout/AppLayout";
+import AuthLayout from "./components/auth/AuthLayout";
+import SignInPage from "./pages/SignInPage";
+import SignUpPage from "./pages/SignUpPage";
+import PlaceholderPage from "./components/ui/PlaceholderPage";
+import ProductListingPage from "./pages/ProductListingPage";
+import InventoryLayout from "./components/inventory/InventoryLayout";
+import InventoryHistoryPage from "./pages/InventoryHistoryPage";
+import InventoryListingPage from "./pages/InventoryListingPage";
+import SalesLayout from "./components/sales/SalesLayout";
+import SalesHistoryPage from "./pages/SalesHistoryPage";
+import SalesRecordingPage from "./pages/SalesRecordingPage";
+import SaleDetailPage from "./pages/SaleDetailPage";
+import SalesTransactionPage from "./pages/SalesTransactionPage";
+import StocksPage from "./pages/StocksPage";
 
 export default function App() {
   return (
@@ -36,41 +37,35 @@ export default function App() {
             element={<PlaceholderPage title="Recommendations" />}
           ></Route>
 
-          {/* Product */}
-          <Route
-            path="/products"
-            element={<ProductListingPage title="Products" />}
-          ></Route>
-          {/* Inventory */}
-          <Route
-            path="/inventory"
-            element={<InventoryLayout />}
-          >
-              <Route index element={<Navigate to="listing" replace />} />
-              <Route path="listing" element={<InventoryListingPage />} />
-              <Route path="history" element={<InventoryHistoryPage />} />
-          </Route>
-          {/* Sales */}
-          <Route
-            path="/sales"
-            element={<SalesLayout />}
-          >
-              <Route index element={<Navigate to="recording" replace />} />
-              <Route path="recording" element={<SalesRecordingPage/>} />
-              <Route path="history" element={<SalesHistoryPage/>} />
-          </Route>
-          <Route path="/sales/history/:saleId" element={<SaleDetailPage />} />
-          <Route path="/sales/recording/new" element={<SalesTransactionPage />} />
-
-          <Route
-            path="/account"
-            element={<PlaceholderPage title="Account" />}
-          ></Route>
-          <Route
-            path="/notifications"
-            element={<PlaceholderPage title="Notifications" />}
-          ></Route>
+        {/* Product */}
+        <Route
+          path="/products"
+          element={<ProductListingPage title="Products" />}
+        ></Route>
+        {/* Inventory */}
+        <Route path="/inventory" element={<InventoryLayout />}>
+          <Route index element={<Navigate to="listing" replace />} />
+          <Route path="listing" element={<InventoryListingPage />} />
+          <Route path="history" element={<InventoryHistoryPage />} />
         </Route>
+        {/* Sales */}
+        <Route path="/sales" element={<SalesLayout />}>
+          <Route index element={<Navigate to="recording" replace />} />
+          <Route path="recording" element={<SalesRecordingPage />} />
+          <Route path="history" element={<SalesHistoryPage />} />
+        </Route>
+        <Route path="/sales/history/:saleId" element={<SaleDetailPage />} />
+        <Route path="/sales/recording/new" element={<SalesTransactionPage />} />
+
+        <Route path="/stocks" element={<StocksPage title="Stocks Alert" />} />
+        <Route
+          path="/account"
+          element={<PlaceholderPage title="Account" />}
+        ></Route>
+        <Route
+          path="/notifications"
+          element={<PlaceholderPage title="Notifications" />}
+        ></Route>
       </Route>
       <Route path="/" element={<Navigate to="/signin" />}></Route>
     </Routes>
