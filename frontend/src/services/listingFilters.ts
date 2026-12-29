@@ -1,6 +1,6 @@
-import type { Option } from "../components/ui/FilterBar";
-import type { ListingFilters, StockedProduct, StockStatus } from "../types/inventory";
-import { stockStatus } from "./stock";
+import type { Option } from "@/components/ui/FilterBar";
+import type { ListingFilters, StockedProduct, StockStatus } from "@/types/inventory";
+import { stockStatus } from "@/services/stock";
 
 export const emptyListingFilters: ListingFilters = {
   search: "",

@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
-import DimmedCover from "./DimmedCover";
+import DimmedCover from "@/components/modals/DimmedCover";
 
 type SideModalProps = {
   open: boolean;

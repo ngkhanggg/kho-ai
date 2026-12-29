@@ -1,9 +1,9 @@
 // src/features/sales/hooks/useProductListing.ts
 import { useMemo } from "react";
-import { useFetch } from "./useFetch";
-import { inventoryApi } from "../api/inventoryApi";
-import { StockedProduct } from "../../types/inventory";
-import type { SalesRecordingRow } from "../types/sales";
+import { useFetch } from "@/hooks/useFetch";
+import { inventoryApi } from "@/api/inventoryApi";
+import { StockedProduct } from "@/types/inventory";
+import type { SalesRecordingRow } from "@/types/sales";
 
 export type ProductFilters = { search: string };
 
@@ -29,7 +29,7 @@ export function useProductListing(filters: ProductFilters, page: number, pageSiz
     const start = (page - 1) * pageSize;
     return {
       rows: inStock.slice(start, start + pageSize).map(toRecordingRow),
-      hasNext: matches.length > start + pageSize,
+      hasNext: inStock.length > start + pageSize,
     };
   }, [data, filters.search, page, pageSize]);
   const allRows = useMemo(() => (data ?? []).map(toRecordingRow), [data]);

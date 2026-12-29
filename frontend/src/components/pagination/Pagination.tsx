@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Ellipsis } from "lucide-react";
-import { getPageRange } from "./getPageRange";
+import { getPageRange } from "@/components/pagination/getPageRange";
 
 // Two modes, one component:
 //  - client-side lists know the total:      <Pagination page totalPages onPageChange />

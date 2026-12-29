@@ -1,6 +1,6 @@
-import { api } from "../lib/http";
-import type { Product } from "../types/product";
-import { gMVNImageUrl } from "../assets/mockData";
+import { api } from "@/lib/http";
+import type { Product } from "@/types/product";
+import { gMVNImageUrl } from "@/assets/mockData";
 
 const BASE = "/api/v1/products";
 

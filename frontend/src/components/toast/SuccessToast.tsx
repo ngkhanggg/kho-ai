@@ -1,7 +1,7 @@
 
 import { CircleCheckBig } from "lucide-react";
 import type { ReactNode } from "react";
-import ToastShell, { type ToastProps } from "./ToastShell";
+import ToastShell, { type ToastProps } from "@/components/toast/ToastShell";
 
 
 export default function SuccessToast({  text="Success", description, onClose }: ToastProps) {

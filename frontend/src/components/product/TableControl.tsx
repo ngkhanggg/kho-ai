@@ -1,8 +1,8 @@
-import { FilterToolbar, SelectFilter, type Option } from "../../components/ui/FilterBar";
+import { FilterToolbar, SelectFilter, type Option } from "@/components/ui/FilterBar";
 import {
   STATUS_OPTIONS,
   type ProductFilters,
-} from "../../services/productFilters";
+} from "@/services/productFilters";
 
 type TableControlProps = {
   filters: ProductFilters;

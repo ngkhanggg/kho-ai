@@ -8,6 +8,7 @@ from sqlalchemy import func, select, desc , asc, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.stock_alerts import sync_product
 from app.models import (
     InventoryAdjustment,
     InventoryItem,
@@ -220,6 +221,7 @@ class PostgreInventoryRepository:
         )
 
         self._db.add(adjustment)
+        sync_product(self._db, shop_id, product_id)
         return adjustment
 
     def _query_adjustments(
@@ -409,7 +411,8 @@ class PostgreProductRepository:
         sku: str,
         product_category: str,
         description: str | None,
-        unit_price: Decimal
+        unit_price: Decimal,
+        reorder_threshold: int | None = None,
     ) -> Product:
         new_product = Product(
             product_id=uuid4(),
@@ -418,7 +421,8 @@ class PostgreProductRepository:
             sku=sku.strip(),
             product_category=product_category.strip(),
             description=description.strip() if description else None,
-            unit_price=unit_price
+            unit_price=unit_price,
+            reorder_threshold=reorder_threshold,
         )
         inventory_item = InventoryItem(
             product_id=new_product.product_id,
@@ -426,7 +430,7 @@ class PostgreProductRepository:
             stock_quantity=0,
         )
         self._db.add_all([new_product, inventory_item])
-        self._commit_product()
+        self._commit_product(new_product)
         self._db.refresh(new_product)
         return new_product
 
@@ -441,6 +445,8 @@ class PostgreProductRepository:
         unit_price: Decimal | None = None,
         *,
         update_description: bool = False,
+        reorder_threshold: int | None = None,
+        update_threshold: bool = False,
     ) -> Product | None:
         product = self.get_product(shop_id, product_id)
         if product is None:
@@ -457,7 +463,10 @@ class PostgreProductRepository:
         if unit_price is not None:
             product.unit_price = unit_price
 
-        self._commit_product()
+        if update_threshold:
+            product.reorder_threshold = reorder_threshold
+
+        self._commit_product(product)
         self._db.refresh(product)
         return product
 
@@ -467,11 +476,12 @@ class PostgreProductRepository:
                 return False
 
             product.status = "INACTIVE"
-            self._db.commit()
+            self._commit_product(product)
             return True
 
-    def _commit_product(self) -> None:
+    def _commit_product(self, product: Product) -> None:
         try:
+            sync_product(self._db, product.shop_id, product.product_id)
             self._db.commit()
         except IntegrityError as exc:
             self._db.rollback()

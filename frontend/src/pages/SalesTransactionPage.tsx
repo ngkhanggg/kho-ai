@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ListChecks } from "lucide-react";
-import { SearchBar } from "../components/ui/FilterBar";
-import DataTableSection from "../components/ui/DataTableSection";
-import ButtonWithIcon from "../components/ui/ButtonWithIcon";
-import type { SalesRecordingRow } from "../types/sales";
-import { transactionColumns } from "../components/sales/transactionColumns";
-import type { TransactionLine } from "../components/sales/transactionColumns";
-import { salesApi } from "../api/salesApi";
-import BackArrow from "../components/ui/BackArrow";
+import { SearchBar } from "@/components/ui/FilterBar";
+import DataTableSection from "@/components/ui/DataTableSection";
+import ButtonWithIcon from "@/components/ui/ButtonWithIcon";
+import type { SalesRecordingRow } from "@/types/sales";
+import { transactionColumns } from "@/components/sales/transactionColumns";
+import type { TransactionLine } from "@/components/sales/transactionColumns";
+import { salesApi } from "@/api/salesApi";
+import BackArrow from "@/components/ui/BackArrow";
 
 const formatPrice = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

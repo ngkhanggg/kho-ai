@@ -1,9 +1,9 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { ReactNode } from "react";
-import { ToastApi, ToastContext } from "../../hooks/useToast";
-import SuccessToast from "./SuccessToast";
-import WarningToast from "./WarningToast";
-import FailToast from "./FailToast";
+import { ToastApi, ToastContext } from "@/hooks/useToast";
+import SuccessToast from "@/components/toast/SuccessToast";
+import WarningToast from "@/components/toast/WarningToast";
+import FailToast from "@/components/toast/FailToast";
 
 // 1. Constants and types
 const DURATION_MS = 4000;

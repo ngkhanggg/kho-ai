@@ -1,5 +1,5 @@
-import { useFetch } from "./useFetch";
-import { salesApi } from "../api/salesApi";
+import { useFetch } from "@/hooks/useFetch";
+import { salesApi } from "@/api/salesApi";
 
 export function useSaleDetail(saleId: number) {
   const { data, loading, error } = useFetch(

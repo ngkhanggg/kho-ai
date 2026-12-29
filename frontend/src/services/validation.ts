@@ -1,4 +1,4 @@
-import type { LoginPayload, RegisterPayload } from "../types/auth";
+import type { LoginPayload, RegisterPayload } from "@/types/auth";
 
 export function validateRegister(p: RegisterPayload): string | null {
   if (p.full_name.trim().length < 4) return "Full name must be at least 4 characters.";

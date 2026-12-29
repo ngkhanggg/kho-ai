@@ -16,11 +16,11 @@ import {
   emptyListingFilters,
   filterListing,
   STOCK_STATUS_OPTIONS,
-} from "../services/listingFilters";
-import type { StockedProduct } from "../types/inventory";
-import AdjustStockForm from "../components/inventory/AdjustStockForm";
-import { listingDetailFields } from "../components/inventory/listingDetail";
-import { listingColumns } from "../components/inventory/listingColumns";
+} from "@/services/listingFilters";
+import type { StockedProduct } from "@/types/inventory";
+import AdjustStockForm from "@/components/inventory/AdjustStockForm";
+import { listingDetailFields } from "@/components/inventory/listingDetail";
+import { listingColumns } from "@/components/inventory/listingColumns";
 
 export default function InventoryListingPage() {
   // Data

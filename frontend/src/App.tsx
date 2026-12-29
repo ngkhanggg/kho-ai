@@ -1,3 +1,4 @@
+import RequireAuth from "@/components/auth/RequireAuth";
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
 import AuthLayout from "./components/auth/AuthLayout";
@@ -25,15 +26,16 @@ export default function App() {
       </Route>
 
       {/* Main Features */}
-      <Route element={<AppLayout />}>
-        <Route
-          path="/dashboard"
-          element={<PlaceholderPage title="Dashboard" />}
-        ></Route>
-        <Route
-          path="/recommendation"
-          element={<PlaceholderPage title="Recommendations" />}
-        ></Route>
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route
+            path="/dashboard"
+            element={<PlaceholderPage title="Dashboard" />}
+          ></Route>
+          <Route
+            path="/recommendation"
+            element={<PlaceholderPage title="Recommendations" />}
+          ></Route>
 
         {/* Product */}
         <Route

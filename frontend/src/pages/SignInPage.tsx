@@ -1,11 +1,15 @@
+import { errorMessage } from "@/lib/apiErrors";
+import khoaiIcon from "@/assets/khoai-icon.svg";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { login } from "../api/authApi";
-import { validateLogin } from "../services/validation";
+import { useAuth } from "@/components/auth/AuthContext";
+
+import { validateLogin } from "@/services/validation";
 
 export default function SignInPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -47,7 +51,7 @@ export default function SignInPage() {
       await login(payload);
       navigate("/dashboard");
     } catch (err) {
-      setError((err as Error).message);
+      setError(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -60,7 +64,7 @@ export default function SignInPage() {
         <div className="flex flex-col w-full h-full p-5 items-center">
           {/* Top Left */}
           <div className="flex flex-col flex-1 justify-between items-center gap-2">
-            <div className="w-20 h-20 bg-gray-300"></div>
+            <img src={khoaiIcon} alt="" className="size-20 shrink-0" />
             <h1 className="font-bold text-5xl">Sign In</h1>
             <div className="text-base">Welcome to KhoAI!</div>
           </div>
