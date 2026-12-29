@@ -3,31 +3,37 @@ import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import SidebarLink from "@/components/layout/SidebarLink";
 import { bottomNav, mainNav } from "@/components/layout/navItems";
-import { clearToken, getSession, logout } from "@/api/authApi";
-import { useEffect, useState } from "react";
-import { SessionResponse } from "@/types/auth";
+import { useState } from "react";
+import { useAuth } from "@/components/auth/AuthContext";
+import Modal from "@/components/modals/Modal";
+import { errorMessage } from "@/lib/apiErrors";
 
 export default function Sidebar() {
     const navigate = useNavigate();
-    const [sessionInfo, setSessionInfo] = useState<SessionResponse | null>(null);
+    const { session, logout } = useAuth();
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [pending, setPending] = useState(false);
+    const [error, setError] = useState("");
+    if (!session || typeof session !== "object") return null;
 
-    function handleLogOut() {
-        // TODO: call POST /api/v1/auth/logout and delete the saved token
-        logout();
-        alert("logging out")
-        navigate('/signin')
+    function closeDialog() {
+        if (pending) return;
+        setConfirmOpen(false);
+        setError("");
     }
 
-    // If not logged in, not allow access to dashboard
-    useEffect(() => {
-        getSession()
-            .then(setSessionInfo)
-            .catch(() => {
-                clearToken();
-                alert("you are not logged in")
-                navigate("/signin");
-            });
-    }, [navigate]);
+    async function handleLogOut() {
+        setPending(true);
+        setError("");
+        try {
+            await logout();
+            navigate("/signin", { replace: true });
+        } catch (err) {
+            setError(errorMessage(err));
+        } finally {
+            setPending(false);
+        }
+    }
 
     return (
         <aside className="sticky top-0 flex h-screen w-58 shrink-0 flex-col bg-surface-dim px-4 pb-6">
@@ -37,7 +43,7 @@ export default function Sidebar() {
 
                 <div className="flex min-w-0 flex-col">
                     <span className="text-lg font-bold text-primary">KhoAI</span>
-                    <span className="truncate text-xs" title={sessionInfo?.email}>{sessionInfo?.email}</span>
+                    <span className="truncate text-xs" title={session.email}>{session.email}</span>
                 </div>
 
             </div>
@@ -57,13 +63,26 @@ export default function Sidebar() {
 
                 <button
                 type="button"
-                onClick={handleLogOut}
+                onClick={() => setConfirmOpen(true)}
                 className="flex h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-sm font-medium text-error transition-colors hover:bg-error-container"
                 >
                     <LogOut size={24} />
                     Log Out
                 </button>
             </div>
+            {confirmOpen && (
+                <Modal open onClose={closeDialog}>
+                    <div role="dialog" aria-modal="true" aria-labelledby="logout-title">
+                        <h2 id="logout-title" className="text-xl font-semibold">Log Out</h2>
+                        <p className="mt-2">Are you sure you want to log out?</p>
+                        {error && <p role="alert" className="mt-2 text-error">{error}</p>}
+                        <div className="mt-6 flex justify-end gap-3">
+                            <button autoFocus className="button-hollowed" disabled={pending} onClick={closeDialog}>Cancel</button>
+                            <button className="button-error" disabled={pending} onClick={handleLogOut}>Log Out</button>
+                        </div>
+                    </div>
+                </Modal>
+            )}
         </aside>
     )
 }
