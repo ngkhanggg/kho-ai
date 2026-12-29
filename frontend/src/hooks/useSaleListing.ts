@@ -29,7 +29,7 @@ export function useProductListing(filters: ProductFilters, page: number, pageSiz
     const start = (page - 1) * pageSize;
     return {
       rows: inStock.slice(start, start + pageSize).map(toRecordingRow),
-      hasNext: matches.length > start + pageSize,
+      hasNext: inStock.length > start + pageSize,
     };
   }, [data, filters.search, page, pageSize]);
   const allRows = useMemo(() => (data ?? []).map(toRecordingRow), [data]);
