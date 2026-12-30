@@ -1,9 +1,10 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -197,3 +198,26 @@ class StockAlert(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class DemandForecast(Base):
+    __tablename__ = "demand_forecasts"
+    __table_args__ = (
+        UniqueConstraint("shop_id", "product_id", "forecast_month", name="uq_demand_forecasts_product_month"),
+        CheckConstraint("status IN ('REGULAR', 'FALLBACK', 'UNAVAILABLE')", name="ck_demand_forecasts_status"),
+        CheckConstraint("predicted_quantity >= 0", name="ck_demand_forecasts_non_negative"),
+        CheckConstraint(
+            "(status = 'UNAVAILABLE') = (predicted_quantity IS NULL)",
+            name="ck_demand_forecasts_quantity_matches_status",
+        ),
+    )
+
+    forecast_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    shop_id: Mapped[UUID] = mapped_column(ForeignKey("shops.shop_id", ondelete="CASCADE"))
+    product_id: Mapped[UUID] = mapped_column(ForeignKey("products.product_id", ondelete="CASCADE"), index=True)
+    forecast_month: Mapped[date] = mapped_column(Date)
+    predicted_quantity: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    method: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(12))
+    reason: Mapped[str | None] = mapped_column(String(32))
+    run_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
