@@ -381,6 +381,5 @@ __marimo__/
 .streamlit/secrets.toml
 
 data/raw
-data/processed/daily_sales.parquet
 data/processed/daily_sales_train.parquet
 data/processed/daily_sales_test.parquet
