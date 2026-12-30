@@ -5,6 +5,7 @@ import EmptyPage from "@/components/ui/EmptyPage";
 
 type DataTableSectionProps<T> = DataTableProps<T> & {
   error: string | null;
+  errorState?: { icon?: ReactNode; title: string; description?: string; action?: ReactNode };
   empty: { title: string; description: string, action?: ReactNode };
   footer?: ReactNode; // pagination
 };
@@ -13,6 +14,7 @@ type DataTableSectionProps<T> = DataTableProps<T> & {
 // error -> empty state -> table (dimmed while refetching) + footer.
 export default function DataTableSection<T>({
   error,
+  errorState,
   empty,
   footer,
   ...table
@@ -20,9 +22,10 @@ export default function DataTableSection<T>({
   if (error) {
     return (
       <EmptyPage
-        icon={<TriangleAlert size={40} />}
-        title="Couldn't load the data"
-        description={error}
+        icon={errorState?.icon ?? <TriangleAlert size={40} />}
+        title={errorState?.title ?? "Couldn't load the data"}
+        description={errorState?.description ?? error}
+        action={errorState?.action}
       />
     );
   }

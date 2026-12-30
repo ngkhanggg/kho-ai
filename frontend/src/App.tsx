@@ -9,6 +9,7 @@ import ProductListingPage from "@/pages/ProductListingPage";
 import InventoryLayout from "@/components/inventory/InventoryLayout";
 import InventoryHistoryPage from "@/pages/InventoryHistoryPage";
 import InventoryListingPage from "@/pages/InventoryListingPage";
+import RecommendationPage from "@/pages/RecommendationPage";
 import SalesLayout from "@/components/sales/SalesLayout";
 import SalesHistoryPage from "@/pages/SalesHistoryPage";
 import SalesRecordingPage from "@/pages/SalesRecordingPage";
@@ -33,7 +34,7 @@ export default function App() {
           ></Route>
           <Route
             path="/recommendation"
-            element={<PlaceholderPage title="Recommendations" />}
+            element={<RecommendationPage />}
           ></Route>
 
           {/* Product */}

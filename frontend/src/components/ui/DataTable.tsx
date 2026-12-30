@@ -5,6 +5,7 @@ export type Column<T> = {
   header: string | ReactNode;
   render: (row: T) => ReactNode;
   className?: string;
+  skeleton?: ReactNode; // loading placeholder, when the default bar does not fit
 };
 
 // Different widths per column so the placeholder rows look like text, not a grid of boxes
@@ -20,6 +21,7 @@ export type DataTableProps<T> = {
   loading?: boolean;
   skeletonRows?: number;
   className?: string; // to enable scroll
+  rowClassName?: string; // e.g. a row height; also applied to the loading rows
 };
 
 export default function DataTable<T>({
@@ -31,6 +33,7 @@ export default function DataTable<T>({
   loading,
   skeletonRows = 10,
   className = "",
+  rowClassName = "",
 }: DataTableProps<T>) {
   const rows = data ?? [];
   const showSkeleton = loading && rows.length === 0;
@@ -61,15 +64,17 @@ export default function DataTable<T>({
                 // Same zebra stripes and padding as real rows, so nothing jumps when data arrives
                 <tr
                   key={i}
-                  className={
+                  className={`${rowClassName} ${
                     i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"
-                  }
+                  }`}
                 >
-                  {columns.map((_, j) => (
+                  {columns.map((col, j) => (
                     <td key={j} className="px-3 py-2">
-                      <Skeleton
-                        className={`h-6 ${SKELETON_WIDTHS[j % SKELETON_WIDTHS.length]}`}
-                      />
+                      {col.skeleton ?? (
+                        <Skeleton
+                          className={`h-6 ${SKELETON_WIDTHS[j % SKELETON_WIDTHS.length]}`}
+                        />
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -78,8 +83,18 @@ export default function DataTable<T>({
                 <tr
                   key={getRowKey(row)}
                   onClick={onRowClick && (() => onRowClick(row))}
-                  className={`motion-safe:hover:-translate-y-0.5 hover:z-10 hover:shadow-md ${
-                    onRowClick ? "cursor-pointer" : ""
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onKeyDown={
+                    onRowClick &&
+                    ((e) => {
+                      // Only the row itself: Enter on a button inside it is that button's
+                      if (e.key === "Enter" && e.target === e.currentTarget) onRowClick(row);
+                    })
+                  }
+                  className={`${rowClassName} motion-safe:hover:-translate-y-0.5 hover:z-10 hover:shadow-md ${
+                    onRowClick
+                      ? "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                      : ""
                   } ${i % 2 === 0 ? "bg-surface" : "bg-surface-container-low"}`}
                 >
                   {columns.map((col, j) => (

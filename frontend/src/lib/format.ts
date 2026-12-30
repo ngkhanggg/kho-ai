@@ -26,3 +26,16 @@ export const formatOrdinalDateTime = (iso: string) => {
   return `${month} ${ordinal(d.getDate())}, ${d.getFullYear()} ${time}`;
 };
 
+// "2027-01" -> a local date in that month (new Date("2027-01") is UTC and can shift a month)
+const periodDate = (period: string) => {
+  const [year, month] = period.split("-").map(Number);
+  return new Date(year, month - 1);
+};
+
+// "2027-01" -> "January 2027"
+export const formatPeriod = (period: string) =>
+  periodDate(period).toLocaleString("en-US", { month: "long", year: "numeric" });
+
+// "2027-01" -> "January"
+export const formatPeriodMonth = (period: string) =>
+  periodDate(period).toLocaleString("en-US", { month: "long" });

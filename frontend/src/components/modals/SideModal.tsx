@@ -22,7 +22,7 @@ export default function SideModal({ open, onClose, title, children }: SideModalP
       >
         <div className="flex justify-between">
           <h1 className="text-xl font-semibold">{title}</h1>
-          <button type="button" onClick={onClose} className="mb-4 cursor-pointer">
+          <button type="button" onClick={onClose} aria-label="Close" className="mb-4 cursor-pointer">
             <X />
           </button>
         </div>
