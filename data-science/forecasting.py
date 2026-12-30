@@ -3,8 +3,6 @@ import pandas as pd
 
 from lightgbm import LGBMRegressor
 
-
-FIRST_FULL_MONTH = pd.Period('2018-10', 'M')
 ACTIVE_WINDOW = 3
 MIN_HISTORY = 3
 SEED = 42
@@ -15,7 +13,7 @@ PARAMS = dict(
     num_leaves=63,
     min_child_samples=100,
     subsample=0.9,
-    sumbsample_freq=1,
+    subsample_freq=1,
     colsample_bytree=0.9,
     random_state=SEED,
     deterministic=True,
@@ -45,11 +43,12 @@ class Panel:
             raise ValueError(f"{as_of} is not a complete month in the data")
 
         month = daily['date'].dt.to_period('M')
-
-        d = daily[(month >= FIRST_FULL_MONTH) & (month <= as_of)].copy()
+        start = daily['date'].min()
+        first_full = start.to_period('M') + (0 if start.day == 1 else 1)
+        d = daily[(month >= first_full) & (month <= as_of)].copy()
         d['month'] = d['date'].dt.to_period('M')
 
-        self.months = pd.period_range(FIRST_FULL_MONTH, as_of, freq='M')
+        self.months = pd.period_range(first_full, as_of, freq='M')
 
         def wide(frame, agg):
             t = frame.pivot_table(
@@ -187,6 +186,7 @@ def regular_forecast(daily, products, as_of, method='HOLT_WINTERS'):
         raise ValueError(f'Unknown method {method}')
 
     keep = panel.history(r, o) >= MIN_HISTORY
+
     return pd.DataFrame({
         'sku': panel.skus[r][keep],
         'forecast_month': str(panel.months[o] + 1),
