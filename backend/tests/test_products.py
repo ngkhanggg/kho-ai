@@ -16,7 +16,7 @@ from pytest import MonkeyPatch, fixture
 from app.main import app
 from app.sessions import AccessSession, require_active_session
 from app.db import Base, get_db
-from app.models import InventoryItem, Product, Shop
+from app.models import InventoryItem, Product, Shop, DemandForecast
 
 def test_list_products_requires_a_session():
     with TestClient(app) as client:
@@ -46,6 +46,7 @@ def signed_in_products(tmp_path, monkeypatch: MonkeyPatch):
             Base.metadata.tables[Shop.__tablename__],
             Base.metadata.tables[Product.__tablename__],
             Base.metadata.tables[InventoryItem.__tablename__],
+            Base.metadata.tables[DemandForecast.__tablename__],
         ]
         Base.metadata.create_all(engine, tables=tables)
 

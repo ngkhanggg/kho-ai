@@ -98,7 +98,7 @@ def sync_product(db: Session, shop_id: UUID, product_id: UUID) -> Assessment | N
     item = None
     if product.status == "ACTIVE":
         period = next_period(now)
-        forecast = load_forecasts(shop_id, period, now).get(product_id)
+        forecast = load_forecasts(db, shop_id, period, now, [product_id]).get(product_id)
         item = assess(product, quantity, period, forecast)
         if quantity is None:
             # Suspended occurrences retain their identity and acknowledgement.
@@ -118,7 +118,7 @@ def sync_product(db: Session, shop_id: UUID, product_id: UUID) -> Assessment | N
 def list_assessments(db: Session, shop_id: UUID) -> list[Assessment]:
     now = datetime.now(timezone.utc)
     period = next_period(now)
-    forecasts = load_forecasts(shop_id, period, now)
+    forecasts = load_forecasts(db, shop_id, period, now)
     rows = db.execute(
         inventory_query(shop_id).where(Product.status == "ACTIVE").order_by(Product.product_id)
     ).all()
