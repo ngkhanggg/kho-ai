@@ -80,3 +80,10 @@
   --color-warning-container: #ffdf9f;
   --color-on-warning-container: #5b4300;
 }
+
+@layer base {
+  html {
+    overscroll-behavior-y: none; /* stop the bounce */
+    background-color: var(--color-surface); /* no white behind the app */
+  }
+}
