@@ -54,7 +54,7 @@ export default function App() {
         <Route path="/sales/history/:saleId" element={<SaleDetailPage />} />
         <Route path="/sales/recording/new" element={<SalesTransactionPage />} />
 
-        <Route path="/stocks" element={<StocksPage title="Stocks Alert" />} />
+        {/* <Route path="/stocks" element={<StocksPage title="Stocks Alert" />} /> */}
         <Route
           path="/account"
           element={<PlaceholderPage title="Account" />}

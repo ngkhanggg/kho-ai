@@ -1,12 +1,13 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import StaleElementReferenceException
 
-from helpers import to_number
+from helper import to_number
 from conftest import TIMEOUT
 
 def get_sales_buttons(driver):
-    wait = WebDriverWait(driver, TIMEOUT)
+    wait = WebDriverWait(driver, TIMEOUT, ignored_exceptions=[StaleElementReferenceException])
 
     searchBox = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "input[placeholder='Search product']")))
     addTransBtn = wait.until(EC.visibility_of_element_located((By.XPATH, "//button[normalize-space()='Add a transaction']")))
@@ -15,7 +16,7 @@ def get_sales_buttons(driver):
     return searchBox, addTransBtn, selectAllProductTick
 
 def select_first_sale_product(driver):
-    wait = WebDriverWait(driver, TIMEOUT)
+    wait = WebDriverWait(driver, TIMEOUT, ignored_exceptions=[StaleElementReferenceException])
 
     # Wait until product exist
     wait.until(lambda d: d.find_element(By.CSS_SELECTOR, "table tbody tr").text.strip())
@@ -32,7 +33,7 @@ def select_first_sale_product(driver):
     }
 
 def select_many_sale_product(driver):
-    wait = WebDriverWait(driver, TIMEOUT)
+    wait = WebDriverWait(driver, TIMEOUT, ignored_exceptions=[StaleElementReferenceException])
 
     # Wait until product exist
     wait.until(lambda d: d.find_element(By.CSS_SELECTOR, "table tbody tr").text.strip())

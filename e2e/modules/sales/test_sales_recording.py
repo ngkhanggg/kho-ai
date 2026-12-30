@@ -2,9 +2,10 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.keys import Keys
-from helpers import open_page, to_number
-from sales_helpers import select_first_sale_product, select_many_sale_product, get_sales_buttons
+
 from conftest import TIMEOUT
+from helper import open_page, to_number
+from modules.sales.helpers.sales_helper import select_first_sale_product, select_many_sale_product, get_sales_buttons
 
 def test_record_sale_contain_single_product(logged_in):
     driver = logged_in
