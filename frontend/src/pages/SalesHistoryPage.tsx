@@ -1,16 +1,16 @@
-import DataTableSection from "../components/ui/DataTableSection";
-import { DateFilter } from "../components/ui/FilterBar";
-import ClearFilter from "../components/ui/ClearFilter";
-import Pagination from "../components/pagination/Pagination";
-import { useFilters } from "../hooks/useFilters";
-import { usePageParam } from "../hooks/usePageParam";
-import { useSalesHistory } from "../hooks/useSalesHistory";
-import { emptySalesHistoryQuery } from "../services/salesHistoryFilters";
-import { historyColumns } from "../components/sales/salesHistoryColumns";
+import DataTableSection from "@/components/ui/DataTableSection";
+import { DateFilter } from "@/components/ui/FilterBar";
+import ClearFilter from "@/components/ui/ClearFilter";
+import Pagination from "@/components/pagination/Pagination";
+import { useFilters } from "@/hooks/useFilters";
+import { usePageParam } from "@/hooks/usePageParam";
+import { useSalesHistory } from "@/hooks/useSalesHistory";
+import { emptySalesHistoryQuery } from "@/services/salesHistoryFilters";
+import { historyColumns } from "@/components/sales/salesHistoryColumns";
 import { Link, useNavigate } from "react-router-dom";
-import ButtonWithoutIcon from "../components/ui/ButtonWithoutIcon";
-import { isReversedRange } from "../lib/dateRange";
-import { useToast } from "../hooks/useToast";
+import ButtonWithoutIcon from "@/components/ui/ButtonWithoutIcon";
+import { isReversedRange } from "@/lib/dateRange";
+import { useToast } from "@/hooks/useToast";
 import { useEffect } from "react";
 
 const PAGE_SIZE = 10;

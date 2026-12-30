@@ -1,26 +1,22 @@
 import { useMemo } from "react";
-import DataTableSection from "../components/ui/DataTableSection";
-import DetailSideModal from "../components/modals/DetailSideModal";
-import Pagination from "../components/pagination/Pagination";
-import { useFetch } from "../hooks/useFetch";
-import { useFilters } from "../hooks/useFilters";
-import { useModalTarget } from "../hooks/useModalTarget";
-import { usePagination } from "../hooks/usePagination";
-import {
-  FilterToolbar,
-  SelectFilter,
-  toOptions,
-} from "../components/ui/FilterBar";
-import { inventoryApi } from "../api/inventoryApi";
+import DataTableSection from "@/components/ui/DataTableSection";
+import DetailSideModal from "@/components/modals/DetailSideModal";
+import Pagination from "@/components/pagination/Pagination";
+import { useFetch } from "@/hooks/useFetch";
+import { useFilters } from "@/hooks/useFilters";
+import { useModalTarget } from "@/hooks/useModalTarget";
+import { usePagination } from "@/hooks/usePagination";
+import { FilterToolbar, SelectFilter, toOptions } from "@/components/ui/FilterBar";
+import { inventoryApi } from "@/api/inventoryApi";
 import {
   emptyListingFilters,
   filterListing,
   STOCK_STATUS_OPTIONS,
-} from "../services/listingFilters";
-import type { StockedProduct } from "../types/inventory";
-import AdjustStockForm from "../components/inventory/AdjustStockForm";
-import { listingDetailFields } from "../components/inventory/listingDetail";
-import { listingColumns } from "../components/inventory/listingColumns";
+} from "@/services/listingFilters";
+import type { StockedProduct } from "@/types/inventory";
+import AdjustStockForm from "@/components/inventory/AdjustStockForm";
+import { listingDetailFields } from "@/components/inventory/listingDetail";
+import { listingColumns } from "@/components/inventory/listingColumns";
 
 export default function InventoryListingPage() {
   // Data

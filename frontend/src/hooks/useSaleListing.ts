@@ -1,9 +1,9 @@
 // src/features/sales/hooks/useProductListing.ts
 import { useMemo } from "react";
-import { useFetch } from "./useFetch";
-import { inventoryApi } from "../api/inventoryApi";
-import { StockedProduct } from "../../types/inventory";
-import type { SalesRecordingRow } from "../types/sales";
+import { useFetch } from "@/hooks/useFetch";
+import { inventoryApi } from "@/api/inventoryApi";
+import { StockedProduct } from "@/types/inventory";
+import type { SalesRecordingRow } from "@/types/sales";
 
 export type ProductFilters = { search: string };
 

@@ -1,14 +1,14 @@
 import { PackageOpen, TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import BackArrow from "../components/ui/BackArrow";
-import DataTable from "../components/ui/DataTable";
-import EmptyPage from "../components/ui/EmptyPage";
-import PageHeading from "../components/ui/PageHeading";
-import { useToast } from "../hooks/useToast";
-import { formatNumber, formatOrdinalDateTime } from "../lib/format";
-import { useSaleDetail } from "../hooks/useSaleDetail";
-import { saleItemColumns } from "../components/sales/saleItemColumns";
+import BackArrow from "@/components/ui/BackArrow";
+import DataTable from "@/components/ui/DataTable";
+import EmptyPage from "@/components/ui/EmptyPage";
+import PageHeading from "@/components/ui/PageHeading";
+import { useToast } from "@/hooks/useToast";
+import { formatNumber, formatOrdinalDateTime } from "@/lib/format";
+import { useSaleDetail } from "@/hooks/useSaleDetail";
+import { saleItemColumns } from "@/components/sales/saleItemColumns";
 
 // Outer component: only reads and checks the :saleId from the URL.
 export default function SaleDetailPage() {

@@ -117,6 +117,7 @@ class InventoryAdjustmentResponse(BaseModel):
     created_at: datetime
 
 class CreateProductRequest(BaseModel):
+    reorder_threshold: int | None = Field(None, strict=True, ge=0, le=2147483647)
     product_name: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)
     ]
@@ -130,6 +131,7 @@ class CreateProductRequest(BaseModel):
     unit_price: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
 
 class UpdateProductRequest(BaseModel):
+    reorder_threshold: int | None = Field(None, strict=True, ge=0, le=2147483647)
     product_name: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)
     ] | None = None

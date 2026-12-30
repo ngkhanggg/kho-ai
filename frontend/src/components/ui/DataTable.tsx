@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import Skeleton from "./Skeleton";
+import Skeleton from "@/components/ui/Skeleton";
 
 export type Column<T> = {
   header: string | ReactNode;

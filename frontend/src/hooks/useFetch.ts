@@ -1,7 +1,7 @@
 // TODO: Replace the hook with axios
 
 import { type DependencyList, useEffect, useRef, useState } from "react";
-import { errorMessage, isAbortError } from "../lib/apiErrors";
+import { errorMessage, isAbortError } from "@/lib/apiErrors";
 
 /**
  * Runs `load` on mount and whenever `deps` change; aborts the previous request.

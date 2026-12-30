@@ -1,8 +1,8 @@
-import { api } from "../lib/http";
-import { productsApi } from "./productsApi";
-import { gMVNImageUrl } from "../assets/mockData";
-import type { AdjustmentType, HistoryQuery, HistoryFilters, InventoryHistoryRow, StockedProduct } from "../types/inventory";
-import { dayStart, dayEnd } from "../lib/dateRange";
+import { api } from "@/lib/http";
+import { productsApi } from "@/api/productsApi";
+import { gMVNImageUrl } from "@/assets/mockData";
+import type { AdjustmentType, HistoryQuery, HistoryFilters, InventoryHistoryRow, StockedProduct } from "@/types/inventory";
+import { dayStart, dayEnd } from "@/lib/dateRange";
 
 const BASE = "/api/v1/inventory";
 

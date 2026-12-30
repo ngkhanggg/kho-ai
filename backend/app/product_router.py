@@ -25,6 +25,7 @@ class ProductListItem(BaseModel):
     description: str | None
     unit_price: Decimal
     status: str
+    reorder_threshold: int | None
 
 
 class ProductDetailItem(ProductListItem):
@@ -40,6 +41,7 @@ def to_item(product) -> ProductListItem:
         description=product.description,
         unit_price=product.unit_price,
         status=product.status,
+        reorder_threshold=product.reorder_threshold,
     )
 
 
@@ -104,6 +106,7 @@ def create_product(
             product_category=payload.product_category,
             description=payload.description,
             unit_price=payload.unit_price,
+            reorder_threshold=payload.reorder_threshold,
         )
     except DuplicateProductSKUError as exc:
         raise HTTPException(
@@ -130,6 +133,8 @@ def update_product(
             product_category=payload.product_category,
             description=payload.description,
             unit_price=payload.unit_price,
+            reorder_threshold=payload.reorder_threshold,
+            update_threshold="reorder_threshold" in payload.model_fields_set,
             update_description="description" in payload.model_fields_set,
         )
     except DuplicateProductSKUError as exc:

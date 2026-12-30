@@ -1,4 +1,4 @@
-import type { AdjustmentType } from "../types/inventory";
+import type { AdjustmentType } from "@/types/inventory";
 
 export const ADJUSTMENT_LABEL: Record<AdjustmentType, string> = {
   increase: "Stock In",

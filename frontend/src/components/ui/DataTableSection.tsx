@@ -1,7 +1,7 @@
 import { PackageOpen, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
-import DataTable, { type DataTableProps } from "./DataTable";
-import EmptyPage from "./EmptyPage";
+import DataTable, { type DataTableProps } from "@/components/ui/DataTable";
+import EmptyPage from "@/components/ui/EmptyPage";
 
 type DataTableSectionProps<T> = DataTableProps<T> & {
   error: string | null;

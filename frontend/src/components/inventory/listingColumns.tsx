@@ -1,6 +1,6 @@
 import { Diff } from "lucide-react";
-import type { Column } from "../../components/ui/DataTable";
-import StatusChip from "../../components/ui/StatusChip";
+import type { Column } from "@/components/ui/DataTable";
+import StatusChip from "@/components/ui/StatusChip";
 import {
   categoryCol,
   productCol,

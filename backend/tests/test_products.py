@@ -42,6 +42,7 @@ def signed_in_products(tmp_path, monkeypatch: MonkeyPatch):
     engine = create_engine(f"sqlite:///{tmp_path / 'products.db'}")
     try:
         tables = [
+            Base.metadata.tables["stock_alerts"],
             Base.metadata.tables[Shop.__tablename__],
             Base.metadata.tables[Product.__tablename__],
             Base.metadata.tables[InventoryItem.__tablename__],
@@ -113,6 +114,7 @@ def products_in_two_shops(signed_in_products):
         "description": "Original description",
         "unit_price": "9.99",
         "status": "ACTIVE",
+        "reorder_threshold": None,
     }
     return client, own_product, other_product_id
 
@@ -149,7 +151,7 @@ def test_get_product_only_returns_products_for_signed_in_shop(products_in_two_sh
     response = client.get(f"/api/v1/products/{own_product['product_id']}")
 
     assert response.status_code == 200
-    assert response.json() == own_product
+    assert response.json() == {**own_product, "image_url": None}
     assert client.get(f"/api/v1/products/{other_product_id}").status_code == 404
     assert client.get(f"/api/v1/products/{uuid4()}").status_code == 404
 
@@ -292,6 +294,7 @@ def test_update_product_changes_only_supplied_fields(products_in_two_shops):
     assert saved.status_code == 200
     assert saved.json() == {
         **own_product,
+        "image_url": None,
         "product_name": "Updated Product",
     }
 
@@ -406,7 +409,7 @@ def test_update_product_rejects_duplicate_sku_in_the_same_shop(products_in_two_s
     assert response.status_code == 409
     saved = client.get(url)
     assert saved.status_code == 200
-    assert saved.json() == second_product
+    assert saved.json() == {**second_product, "image_url": None}
 
 def test_creat_product_allows_sku_used_by_another_shop(products_in_two_shops):
     client, _, _ = products_in_two_shops
