@@ -1,6 +1,7 @@
-"""Save monthly demand forecasts. Saving again updates the same product-month rows."""
-from collections.abc import Iterable, Mapping
-from datetime import date, datetime
+"""Save and retrieve monthly demand forecasts. Saving again updates the same product-month rows."""
+from collections.abc import Collection, Iterable, Mapping
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from math import isfinite
 from uuid import UUID, uuid4
@@ -69,3 +70,49 @@ def save_forecasts(
         )
         db.execute(statement, records)
     return len(records), skipped
+
+
+ID_BATCH = 5000
+
+
+@dataclass(frozen=True)
+class StoredForecast:
+    product_id: UUID
+    forecast_month: str  # "YYYY-MM"
+    predicted_quantity: Decimal | None  # None only when UNAVAILABLE
+    method: str
+    status: str  # REGULAR, FALLBACK or UNAVAILABLE
+    reason: str | None
+    run_at: datetime
+
+
+def get_forecasts(
+    db: Session, shop_id: UUID, month: str, product_ids: Collection[UUID] | None = None
+) -> dict[UUID, StoredForecast]:
+    """Forecasts of one shop for one month, keyed by product.
+
+    product_ids=None returns every saved product. A product without a saved
+    forecast is absent from the result; treat it as unavailable.
+    """
+    query = select(*DemandForecast.__table__.columns).where(
+        DemandForecast.shop_id == shop_id,
+        DemandForecast.forecast_month == date.fromisoformat(f"{month}-01"),
+    )
+    if product_ids is None:
+        queries = [query]
+    else:
+        ids = list(product_ids)
+        queries = [
+            query.where(DemandForecast.product_id.in_(ids[start:start + ID_BATCH]))
+            for start in range(0, len(ids), ID_BATCH)
+        ]
+
+    found = {}
+    for statement in queries:
+        for row in db.execute(statement):
+            run_at = row.run_at if row.run_at.tzinfo else row.run_at.replace(tzinfo=timezone.utc)
+            found[row.product_id] = StoredForecast(
+                row.product_id, month, row.predicted_quantity,
+                row.method, row.status, row.reason, run_at,
+            )
+    return found
